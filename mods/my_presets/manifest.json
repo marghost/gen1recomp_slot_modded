@@ -1,0 +1,12 @@
+{
+  "id": "my_presets",
+  "name": "RG35XXSP Presets",
+  "version": "0.1.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "TOOL",
+  "games": ["gen1", "gen2"],
+  "game_version": ">=0.0.0-0 <2.0.0",
+  "description": "Starts every Game Boy game with the settings that play best on the RG35XXSP: TILT 2 (35 degrees) and PERFORMANCE HIGH (tilt needs HIGH on handhelds), and COLORS ADVANCED on Red, Blue and Yellow. With SuperVoxel69 installed: VOXEL MEDIUM and no tilt."
+}

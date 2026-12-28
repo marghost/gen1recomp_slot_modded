@@ -1,0 +1,13 @@
+{
+  "id": "speed_badge",
+  "name": "Fast-Forward Badge",
+  "version": "0.3.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "TOOL",
+  "games": ["gen1", "gen2", "gen3"],
+  "game_version": ">=0.0.0-0 <2.0.0",
+  "description": "Shows the game speed (x2, x3, x10...) in a small box in the top-right corner whenever it is not normal speed. Turn it off in START > OPTION > FAST-FWD BADGE.",
+  "permissions": ["engine_internals"]
+}

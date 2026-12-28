@@ -1,0 +1,20 @@
+# Changelog
+
+Each release names the official gen1recomp version it installs on, then the pack's own release: `v0.4.20-mod.1.0` = official **0.4.20**, pack **mod.1.0**.
+
+## [v0.4.20-mod.1.0](https://github.com/marghost/gen1recomp_slot_modded/releases/tag/v0.4.20-mod.1.0)
+
+First public release, for the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded.
+
+| Type | Feature |
+|---|---|
+| 🧩 Mod | **Save states** (`quick_state` 0.4.0): 4 slots + AUTO in every game, AUTO saved on entering a new place, after each battle and on quit, battle states with new dice on each load, SELECT + R2 / L2 |
+| 🧩 Mod | **3D battles** (`sv69_battle` 0.2.0, Red/Blue/Yellow, needs SuperVoxel69): battles in the 3D map with a DRIFT camera, corner HUD, 3D Pokémon and trainers with motion, FireRed sprites by default, coloured move animations. Settings in START → OPTION → SV69 3D BATTLES |
+| 🧩 Mod | **Battery and bezel** (`gbc_frame` 0.4.0): battery level (on), FPS counter (off), GBC bezel (off; AGS-102 in GBA games). Settings in START → OPTION → BATTERY AND BEZEL |
+| 🧩 Mod | **Fast-forward badge** (`speed_badge` 0.3.0): x2, x3… while the game runs fast, can be turned off in START → OPTION → FAST-FWD BADGE |
+| 🧩 Mod | **RG35XXSP presets** (`my_presets` 0.1.0): TILT 2, PERFORMANCE HIGH, ADVANCED colours, VOXEL MEDIUM |
+| 🔧 Engine add-on | **Game shelf** in slot's style with box art and the original layout on SELECT |
+| 🔧 Engine add-on | **Pause menu** on MENU with the button cheat sheet |
+| 🔧 Engine add-on | **Mod sections in OPTION**: each mod with settings has its own section at the bottom of START → OPTION |
+| 🔧 Engine add-on | **Quick resume** straight into the world, **voxel defaults** for SuperVoxel69, loading screen |
+| 🎮 Console setup | **A/B fix** (now only under slot), **Wi-Fi on demand**, **updater off**, Ports shelf cart |

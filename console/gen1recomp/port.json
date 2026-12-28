@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "name": "gen1recomp.zip",
+  "items": [
+    "Gen1recomp.sh",
+    "gen1recomp"
+  ],
+  "items_opt": null,
+  "attr": {
+    "title": "GEN1RECOMP SLOT_MODDED",
+    "desc": "gen1recomp with gen1recomp_slot_modded: save states, a slot-style game shelf, a pause menu and 3D battles, made for the RG35XXSP. Supply your own legal US ROMs.",
+    "inst": "Unzip the official gen1recomp 0.4.20 RG34XXSP package to Games/PORTS, then the gen1recomp_slot_modded pack over it.",
+    "genres": ["adventure", "rpg"],
+    "porter": ["gen1recomp", "marghost"],
+    "image": {
+      "screenshot": "screenshot.png",
+      "covers": ["cover.png"]
+    },
+    "rtr": true,
+    "runtime": null,
+    "reqs": [],
+    "arch": ["aarch64"]
+  }
+}

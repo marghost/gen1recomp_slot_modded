@@ -1,0 +1,14 @@
+{
+  "id": "sv69_battle",
+  "name": "SV69 3D Battles",
+  "version": "0.2.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GRAPHICS",
+  "games": ["gen1"],
+  "permissions": ["engine_internals"],
+  "optional_dependencies": ["supervoxel69"],
+  "game_version": ">=0.0.0-0 <2.0.0",
+  "description": "With SuperVoxel69 on, battles happen in the 3D map where you are standing. 3D BATTLE: STILL draws the scene once per battle (almost free), DRIFT moves the camera slowly, OFF keeps the white field. HUD: CORNERS keeps the 3D world in view, CLASSIC is the Game Boy layout. 3D MONS and MON MOTION: puffy 3D Pokemon and trainers that move. MON SPRITES: GAME BOY or FIRERED (from your own imported FireRed). MOVE EFFECTS: COLOR paints the original move animations in their type's colour."
+}

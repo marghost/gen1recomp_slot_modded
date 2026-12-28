@@ -1,0 +1,13 @@
+{
+  "id": "gbc_frame",
+  "name": "Battery and Bezel",
+  "version": "0.4.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "TOOL",
+  "games": ["gen1", "gen2", "gen3"],
+  "permissions": ["engine_internals"],
+  "game_version": ">=0.0.0-0 <2.0.0",
+  "description": "Shows the battery level in the bottom-right corner (on), an FPS counter in the bottom-left corner (off) and a Game Boy Color bezel around the game screen (off; slot's AGS-102 frame in GBA games). Switch each one in START > OPTION > BATTERY AND BEZEL."
+}

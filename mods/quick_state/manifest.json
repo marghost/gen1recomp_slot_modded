@@ -1,0 +1,13 @@
+{
+  "id": "quick_state",
+  "name": "Quick State",
+  "version": "0.4.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "TOOL",
+  "games": ["gen1", "gen2", "gen3"],
+  "permissions": ["engine_internals"],
+  "game_version": ">=0.0.0-0 <2.0.0",
+  "description": "Save states per playthrough in 4 slots plus an AUTO slot (saved by itself on entering a new place, after each battle and when you quit). SELECT+R2 saves and SELECT+L2 loads the current slot (F6 / F7 on a keyboard); the MENU pause menu lists the slots with place and time. Works only when the game is settled; your normal SAVE is never touched."
+}

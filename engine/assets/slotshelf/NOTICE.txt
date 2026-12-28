@@ -1,0 +1,14 @@
+Slot shelf assets
+
+The cartridge shells (gb_*, gbc_*, gba_*), button legends (buttonlegend_*)
+and the cartridge-slot bar (slot_*) come from slot by Brandon Kowalski
+(https://github.com/BrandonKowalski/slot), via marghost's slot_modded fork.
+They are licensed under the GNU General Public License v3.
+
+boot_splash.png (the loading screen) is gen1recomp_slot_modded's own pixel
+art, drawn by tools/make_port_boxart.py --splash --no-spinner, and licensed
+under the GNU General Public License v3 or later.
+
+label.ttf is Open Sans Bold, Copyright 2020 The Open Sans Project Authors
+(https://github.com/googlefonts/opensans), licensed under the SIL Open Font
+License 1.1 (see label.ttf.OFL.txt).
