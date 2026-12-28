@@ -74,7 +74,9 @@ Save the exact moment you're at and come back to it, like an emulator's save sta
 | On start | After CONTINUE, the newest state loads by itself when it is newer than your save |
 | Not allowed | While walking, or with a menu, text or script running: a message says why. Battle Tower/Frontier, contests, Safari, link and tutorial battles are left out |
 
+<p align="center">
 <img src="docs/screenshots/save-slots.png" width="60%" alt="The SAVE STATE list: four slots and AUTO, each with a place name and a date">
+</p>
 
 ## 🧩 3D battles
 
@@ -93,9 +95,13 @@ With SuperVoxel69's 3D world on, battles happen **in the 3D map where you are st
 | MON SPRITES | GAME BOY / **FIRERED** | FIRERED uses the FireRed pictures of Pokémon, trainers and balls, read from your own imported FireRed. Without FireRed imported, the Game Boy pictures are used |
 | MOVE EFFECTS | **COLOR** / GAME BOY | COLOR paints the original move animations in their type's colour; GAME BOY keeps them black and white |
 
+<p align="center">
 <img src="docs/screenshots/battle-sprites.png" width="90%" alt="The same Route 1 battle twice: left with MON SPRITES GAME BOY, right with FIRERED, both as 3D models in the voxel map">
+</p>
 
+<p align="center">
 <img src="docs/screenshots/option-3d-battles.png" width="45%" alt="START → OPTION → SV69 3D BATTLES: 3D BATTLE DRIFT, HUD CORNERS, 3D MONS ON, MON MOTION ON">
+</p>
 
 ## 🧩 Battery and bezel
 
@@ -111,7 +117,9 @@ The **battery level** in the bottom-right corner (green while charging, red at 1
 | FPS COUNTER | ON / **OFF** | Frames per second bottom-left |
 | GBC BEZEL | ON / **OFF** | The GBC bezel (AGS-102 in GBA games) around the game screen |
 
+<p align="center">
 <img src="docs/screenshots/gbc-frame.png" width="60%" alt="Red inside the GBC bezel, with the battery level bottom-right">
+</p>
 
 ## 🧩 Fast-forward badge
 
@@ -177,7 +185,9 @@ Holding MENU still quits straight away, after saving to AUTO.
 
 Gives each mod with settings its own section at the bottom of **START → OPTION**, like the game's own BATTLE OPTIONS or EXTRAS: **SV69 3D BATTLES**, **BATTERY AND BEZEL** and **FAST-FWD BADGE**. Press **A** on a section to open it, **LEFT / RIGHT** to change a row, **B** to go back. A change applies at once and is saved, exactly as if it was made in START → MODS. In Gold/Silver/Crystal the sections sit just above CANCEL.
 
+<p align="center">
 <img src="docs/screenshots/option-sections.png" width="60%" alt="START → OPTION with the SV69 3D BATTLES, FAST-FWD BADGE and BATTERY AND BEZEL sections">
+</p>
 
 ## 🔧 Quick resume
 
@@ -267,7 +277,9 @@ Copy your game files into `Games/PORTS/gen1recomp/lovegame/`, for example `Games
 4. Press **L2 + R2** to go back to the shelf: your game has its cart. With Wi-Fi saved, its box art arrives by itself.
 5. Press **A** to play.
 
+<p align="center">
 <img src="docs/screenshots/shelf-empty.png" width="60%" alt="The empty shelf: NO GAMES IMPORTED, PRESS SELECT TO IMPORT A ROM">
+</p>
 
 ### Optional: SuperVoxel69 (3D world)
 
