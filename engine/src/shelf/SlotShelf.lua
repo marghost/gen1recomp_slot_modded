@@ -205,9 +205,18 @@ function SlotShelf.new(hooks)
   for _, game in ipairs(self.games) do
     if not game.art then missing[#missing + 1] = game.version end
   end
-  if #missing > 0 and os.getenv("POKEPORT_SHELF_NO_ART") ~= "1" then
-    self.artChannel = require("src.shelf.BoxArt").fetch(missing)
-    print("shelf art: fetching " .. table.concat(missing, ", "))
+  -- and, under slot, the real cart label for its game cart (src/shelf/SlotCarts.lua)
+  local labels = {}
+  if require("src.shelf.SlotCarts").active() and os.getenv("POKEPORT_SHELF_ALL") ~= "1" then
+    local BoxArt = require("src.shelf.BoxArt")
+    for _, game in ipairs(self.games) do
+      if not BoxArt.isImage(BoxArt.labelPath(game.version)) then labels[#labels + 1] = game.version end
+    end
+  end
+  if (#missing > 0 or #labels > 0) and os.getenv("POKEPORT_SHELF_NO_ART") ~= "1" then
+    self.artChannel = require("src.shelf.BoxArt").fetch(missing, labels)
+    print("shelf art: fetching " .. table.concat(missing, ", ")
+      .. (#labels > 0 and ("; cart labels " .. table.concat(labels, ", ")) or ""))
   end
   return self
 end
@@ -375,7 +384,8 @@ function SlotShelf:pollArt()
           if game.version == msg.version then game.art = require("src.shelf.BoxArt").load(game.version) end
         end
         print("shelf art: " .. tostring(msg.version) .. " downloaded")
-        self:syncSlotCarts() -- its cart's label art is here now
+        -- a cart label: its game cart can get its port.json now
+        if tostring(msg.version):find("@label", 1, true) then self:syncSlotCarts() end
       else
         print("shelf art: " .. tostring(msg.version) .. " failed: " .. tostring(msg.err))
       end

@@ -167,11 +167,11 @@ The official launcher may not be changed or shared (its licence, term 2), so the
 
 `engine/src/shelf/SlotCarts.lua` · a cart per game on slot_modded's Ports shelf
 
-Every imported game also gets its own cart on slot_modded's Ports shelf, next to the gen1recomp cart: **Pokemon Red Version (G1R)**, **Pokemon Gold Version (G1R)** and so on, labelled with the game's box art. It starts straight into that game, with no game shelf in between, and quitting goes back to slot's game list.
+Every imported game also gets its own cart on slot_modded's Ports shelf, next to the gen1recomp cart: **Pokemon Red G1R**, **Pokemon Gold G1R** and so on, labelled with the game's real cart label. It starts straight into that game, with no game shelf in between, and quitting goes back to slot's game list.
 
-- **Made by the game shelf**: each time it opens, it writes a small `Gen1recomp <Game>.sh` script beside `Gen1recomp.sh` and a `gen1recomp_<game>.port.json` in the `gen1recomp` folder. All carts share the same `gen1recomp` folder, saves and mods.
+- **Made by the game shelf**: each time it opens, it writes a small `Pokemon <Game> G1R.sh` script beside `Gen1recomp.sh` and a `gen1recomp_<game>.port.json` in the `gen1recomp` folder. All carts share the same `gen1recomp` folder, saves and mods.
 - **New carts show after a restart**: slot reads the Ports folder when it starts, so open the gen1recomp cart once after importing a game, quit, and restart the console.
-- **Label**: the box art the game shelf downloaded. A game without box art yet gets its label at a later start, once the art is there.
+- **Label**: the real cart label, the same picture slot puts on its own carts, downloaded by the game shelf from slot's art server. A game without its label yet gets it at a later start, once the label is there.
 - **Removed by itself**: a game that is no longer imported loses its cart. Only carts made by the game shelf are removed, never your own scripts.
 
 ## 🔧 Pause menu and button cheat sheet
@@ -341,7 +341,7 @@ Unzip the new pack and copy it into `Games/PORTS/` again, replacing files. Saves
 
 ## Remove the pack
 
-Copy the official `Gen1recomp.sh` and `gen1recomp` folder over the card's again, replacing files, then delete `Games/PORTS/gen1recomp/lovegame/src/shelf/`, `Games/PORTS/gen1recomp/lovegame/assets/slotshelf/` and the mod folders `quick_state`, `sv69_battle`, `gbc_frame`, `speed_badge` and `my_presets` in `lovegame/mods/`, the `Gen1recomp <Game>.sh` scripts in `Games/PORTS/` and the `gen1recomp_*.port.json` files in `Games/PORTS/gen1recomp/`. Your saves are kept.
+Copy the official `Gen1recomp.sh` and `gen1recomp` folder over the card's again, replacing files, then delete `Games/PORTS/gen1recomp/lovegame/src/shelf/`, `Games/PORTS/gen1recomp/lovegame/assets/slotshelf/` and the mod folders `quick_state`, `sv69_battle`, `gbc_frame`, `speed_badge` and `my_presets` in `lovegame/mods/`, the `Pokemon <Game> G1R.sh` scripts in `Games/PORTS/` and the `gen1recomp_*.port.json` files in `Games/PORTS/gen1recomp/`. Your saves are kept.
 
 # Buttons
 

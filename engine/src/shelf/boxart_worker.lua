@@ -17,12 +17,13 @@ local function report(version, ok, err)
   channel:push({ version = version, ok = ok, err = err })
 end
 
-local function isPng(path)
+-- PNG box art, or a WebP cart label from slot's art server
+local function isImage(path)
   local f = io.open(path, "rb")
   if not f then return false end
-  local head = f:read(8)
+  local head = f:read(12) or ""
   f:close()
-  return head == PNG_MAGIC
+  return head:sub(1, 8) == PNG_MAGIC or (head:sub(1, 4) == "RIFF" and head:sub(9, 12) == "WEBP")
 end
 
 os.execute("mkdir -p " .. HostShell.quote(dir))
@@ -57,14 +58,15 @@ for line in (list or ""):gmatch("[^\n]+") do
   if version then
     local tmp = path .. ".part"
     os.remove(tmp)
-    local ok, err = HostShell.httpDownload(url, tmp, "gen1recomp-shelf", "image/png", 45)
-    if ok and isPng(tmp) then
+    local accept = url:match("%.webp$") and "image/webp" or "image/png"
+    local ok, err = HostShell.httpDownload(url, tmp, "gen1recomp-shelf", accept, 45)
+    if ok and isImage(tmp) then
       os.remove(path)
       local moved, moveErr = os.rename(tmp, path)
       report(version, moved and true or false, moved and nil or tostring(moveErr))
     else
       os.remove(tmp)
-      report(version, false, tostring(err or "not a PNG image"))
+      report(version, false, tostring(err or "not a picture"))
     end
   end
 end

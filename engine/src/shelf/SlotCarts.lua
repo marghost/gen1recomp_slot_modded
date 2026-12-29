@@ -3,14 +3,18 @@
 --
 -- Each time the shelf opens (and when a box art download lands) this writes,
 -- for every imported game, beside Gen1recomp.sh:
---   * "Gen1recomp <Game>.sh": sets POKEPORT_GAME and runs Gen1recomp.sh, so
---     the engine boots straight into that game (src/core/LaunchOptions.lua)
---     and quitting goes back to slot's game list;
---   * gen1recomp/gen1recomp_<game>.port.json: the cart's title,
---     "Pokemon Red Version (G1R)", and its label art, the box art the shelf
---     downloaded (src/shelf/BoxArt.lua).  It is only written once that art
---     exists: slot makes a port's label once, and without its own art the
---     label would fall back to gen1recomp/cover.png.
+--   * "Pokemon Red G1R.sh" (slot's Ports shelf shows the script's
+--     name): sets POKEPORT_GAME and runs Gen1recomp.sh, so the engine boots
+--     straight into that game (src/core/LaunchOptions.lua) and quitting goes
+--     back to slot's game list;
+--   * gen1recomp/gen1recomp_<game>.port.json: the same title for slot's
+--     loading screen, and the cart's label: the game's real cart label from
+--     slot's art server, downloaded by the shelf (src/shelf/BoxArt.lua).  It
+--     is only written once that label is here: slot makes a port's label
+--     once, and without its own art it would fall back to
+--     gen1recomp/cover.png.
+-- Scripts under an older name (only ours) are removed, with the labels
+-- slot made for them, so slot makes new ones.
 -- A cart whose game is no longer imported is removed again, but only a
 -- script this file wrote (it carries MARKER); a player's own scripts are
 -- never touched.
@@ -60,12 +64,28 @@ end
 
 function SlotCarts.title(version)
   local info = GameVersion.info(version) or {}
-  return (info.displayName or ("Pokemon " .. (info.label or version))) .. " Version (G1R)"
+  return (info.displayName or ("Pokemon " .. (info.label or version))) .. " G1R" -- no brackets: slot hides ( ) and [ ] in a cart's name
 end
 
 function SlotCarts.scriptName(version)
+  return SlotCarts.title(version) .. ".sh"
+end
+
+-- Names the script had before: "Gen1recomp Red.sh" (mod.1.1), then
+-- "Pokemon Red Version (G1R).sh" and "Pokemon Red (G1R).sh" (test card only).
+local function oldScriptNames(version)
   local info = GameVersion.info(version) or {}
-  return "Gen1recomp " .. (info.label or version) .. ".sh"
+  return {
+    "Gen1recomp " .. (info.label or version) .. ".sh",
+    (info.displayName or ("Pokemon " .. (info.label or version))) .. " Version (G1R).sh",
+    (info.displayName or ("Pokemon " .. (info.label or version))) .. " (G1R).sh",
+  }
+end
+
+-- Under slot only (Gen1recomp.sh sets it there).
+function SlotCarts.active()
+  local s = os.getenv("POKEPORT_SLOT_SCRIPT")
+  return s ~= nil and s ~= ""
 end
 
 function SlotCarts.jsonName(version)
@@ -119,16 +139,9 @@ local function coverPath(gameDir, art)
   return art
 end
 
-local function hasArt(path)
-  local f = io.open(path, "rb")
-  if not f then return false end
-  local magic = f:read(8)
-  f:close()
-  return magic == require("src.shelf.BoxArt").PNG_MAGIC
-end
 
 -- ready: list of imported versions.  opts (tests): { script = path to
--- Gen1recomp.sh, artPath = fn(version) }.  Returns { made = {...},
+-- Gen1recomp.sh, artPath = fn(version), slotRoot = slot's card root }.  Returns { made = {...},
 -- removed = {...} } or nil when not under slot.
 function SlotCarts.sync(ready, opts)
   opts = opts or {}
@@ -137,7 +150,9 @@ function SlotCarts.sync(ready, opts)
   local portsDir = dirOf(launcherPath)
   local launcher = launcherPath:match("([^/]+)$")
   local gameDir = opts.gameDir or (portsDir .. "/gen1recomp")
-  local artPath = opts.artPath or require("src.shelf.BoxArt").path
+  local BoxArt = require("src.shelf.BoxArt")
+  local artPath = opts.artPath or BoxArt.labelPath
+  local slotRoot = opts.slotRoot or os.getenv("SLOT_ROOT") or "/mnt/sdcard"
 
   local wanted = {}
   for _, version in ipairs(ready or {}) do wanted[version] = true end
@@ -146,6 +161,17 @@ function SlotCarts.sync(ready, opts)
   for _, version in ipairs(GameVersion.ORDER) do
     local scriptPath = portsDir .. "/" .. SlotCarts.scriptName(version)
     local jsonPath = gameDir .. "/" .. SlotCarts.jsonName(version)
+    -- an older name: gone, with slot's label for it (and its cache)
+    for _, oldName in ipairs(oldScriptNames(version)) do
+      local old = readFile(portsDir .. "/" .. oldName)
+      if old and old:find(MARKER, 1, true) then
+        local stem = oldName:gsub("%.sh$", "")
+        os.remove(portsDir .. "/" .. oldName)
+        os.remove(slotRoot .. "/Labels/PORTS/" .. stem .. ".png")
+        os.remove(slotRoot .. "/Cache/Labels/PORTS/" .. stem .. ".lz4")
+        result.removed[#result.removed + 1] = oldName
+      end
+    end
     local existing = readFile(scriptPath)
     local ours = existing == nil or existing:find(MARKER, 1, true) ~= nil
     if wanted[version] and ours then
@@ -153,7 +179,7 @@ function SlotCarts.sync(ready, opts)
         result.made[#result.made + 1] = SlotCarts.scriptName(version)
       end
       local art = artPath(version)
-      if hasArt(art) and writeFile(jsonPath, SlotCarts.portJson(version, coverPath(gameDir, art))) then
+      if BoxArt.isImage(art) and writeFile(jsonPath, SlotCarts.portJson(version, coverPath(gameDir, art))) then
         result.made[#result.made + 1] = SlotCarts.jsonName(version)
       end
     elseif not wanted[version] and existing and ours then
