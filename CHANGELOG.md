@@ -2,6 +2,16 @@
 
 Each release names the official gen1recomp version it installs on, then the pack's own release: `v0.4.20-mod.1.0` = official **0.4.20**, pack **mod.1.0**.
 
+## [v0.4.20-mod.1.1](https://github.com/marghost/gen1recomp_slot_modded/releases/tag/v0.4.20-mod.1.1)
+
+For the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded.
+
+| Type | Feature |
+|---|---|
+| 🔧 Engine add-on | **Game carts**: every imported game gets its own cart on slot_modded's Ports shelf, **Pokemon Red Version (G1R)** and so on, with its box art. It starts straight into that game, and quitting goes back to slot's game list. New carts show after a restart of the console |
+| 🔧 Engine add-on | **Screenshots**: SELECT + X saves the whole screen to `Screenshots/PORTS/Gen1recomp/` on the card, named by date and time like slot's |
+| 📖 README | SuperVoxel69 is now install step 5 (the 3D battles need it), optional quality-of-life mods (links only, not in the pack), new 3D battle picture |
+
 ## [v0.4.20-mod.1.0](https://github.com/marghost/gen1recomp_slot_modded/releases/tag/v0.4.20-mod.1.0)
 
 First public release, for the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded.
