@@ -13,7 +13,7 @@ This **unofficial** add-on pack brings save states, a new skin made to integrate
 
 <p align="center">
 <img src="docs/screenshots/shelf.png" width="45%" alt="The game shelf: one big cart per imported game, with battery and clock on top">
-<img src="docs/screenshots/battle-3d.png" width="45%" alt="A Route 1 battle drawn in the 3D voxel map with FireRed sprites, the HP boxes and menus in the corners">
+<img src="docs/screenshots/battle-3d.png" width="45%" alt="A battle against a wild Rattata drawn in the 3D voxel map with FireRed sprites, the HP boxes and menus in the corners">
 </p>
 
 # Made for the RG35XXSP
@@ -101,6 +101,7 @@ With SuperVoxel69's 3D world on, battles happen **in the 3D map where you are st
 </p>
 
 <p align="center">
+<img src="docs/screenshots/battle-3d.png" width="45%" alt="A battle against a wild Rattata drawn in the 3D voxel map with FireRed sprites, the HP boxes and menus in the corners">
 <img src="docs/screenshots/option-3d-battles.png" width="45%" alt="START → OPTION → SV69 3D BATTLES: 3D BATTLE DRIFT, HUD CORNERS, 3D MONS ON, MON MOTION ON">
 </p>
 
