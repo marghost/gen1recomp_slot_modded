@@ -2,6 +2,15 @@
 
 Each release names the official gen1recomp version it installs on, then the pack's own release: `v0.4.20-mod.1.0` = official **0.4.20**, pack **mod.1.0**.
 
+## [v0.4.20-mod.1.2](https://github.com/marghost/gen1recomp_slot_modded/releases/tag/v0.4.20-mod.1.2)
+
+For the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded v1.16.2-mod.4.0.
+
+| Type | Feature |
+|---|---|
+| 🔧 Engine add-on | **Game carts look like the real ones**: on slot_modded v1.16.2-mod.4.0 or newer, Red, Blue, Yellow, Gold and Silver are Game Boy carts in their own colour, Crystal a glitter Game Boy Color cart, FireRed, LeafGreen, Ruby, Sapphire and Emerald clear GBA carts |
+| 🔧 Engine add-on | **Game carts**: named **Pokemon Red G1R** and so on (slot hid the old name's brackets), labelled with the game's real cart label from slot's art server. Carts under the old names are replaced by themselves |
+
 ## [v0.4.20-mod.1.1](https://github.com/marghost/gen1recomp_slot_modded/releases/tag/v0.4.20-mod.1.1)
 
 For the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded.

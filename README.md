@@ -172,6 +172,7 @@ Every imported game also gets its own cart on slot_modded's Ports shelf, next to
 - **Made by the game shelf**: each time it opens, it writes a small `Pokemon <Game> G1R.sh` script beside `Gen1recomp.sh` and a `gen1recomp_<game>.port.json` in the `gen1recomp` folder. All carts share the same `gen1recomp` folder, saves and mods.
 - **New carts show after a restart**: slot reads the Ports folder when it starts, so open the gen1recomp cart once after importing a game, quit, and restart the console.
 - **Label**: the real cart label, the same picture slot puts on its own carts, downloaded by the game shelf from slot's art server. A game without its label yet gets it at a later start, once the label is there.
+- **Real cart look**: with slot_modded **v1.16.2-mod.4.0** or newer, each cart looks like the real one: Game Boy carts in each game's colour for Red, Blue, Yellow, Gold and Silver, a glitter Game Boy Color cart for Crystal, clear GBA carts for the GBA games. Older slot_modded shows them as GBA carts.
 - **Removed by itself**: a game that is no longer imported loses its cart. Only carts made by the game shelf are removed, never your own scripts.
 
 ## 🔧 Pause menu and button cheat sheet

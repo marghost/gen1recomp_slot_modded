@@ -8,8 +8,11 @@
 --     straight into that game (src/core/LaunchOptions.lua) and quitting goes
 --     back to slot's game list;
 --   * gen1recomp/gen1recomp_<game>.port.json: the same title for slot's
---     loading screen, and the cart's label: the game's real cart label from
---     slot's art server, downloaded by the shelf (src/shelf/BoxArt.lua).  It
+--     loading screen, the cart's look (slot_cart and slot_shell, which
+--     slot_modded v1.16.2-mod.4.0+ reads: a Game Boy, Game Boy Color or GBA
+--     cart in the game's plastic), and the cart's label: the game's real cart
+--     label from slot's art server, downloaded by the shelf
+--     (src/shelf/BoxArt.lua).  It
 --     is only written once that label is here: slot makes a port's label
 --     once, and without its own art it would fall back to
 --     gen1recomp/cover.png.
@@ -62,6 +65,24 @@ local function jsonString(s)
   end) .. '"'
 end
 
+-- The cart each game came on, and its plastic: slot_modded's port.json
+-- "slot_cart" and "slot_shell" (a colour, then solid, clear or glitter).
+-- Colours are the shelf's own (SlotShelf.lua COLOURS and CLEAR); Crystal is
+-- glitter, like the real cart.
+SlotCarts.LOOKS = {
+  red = { "gb", "c72129 solid" },
+  blue = { "gb", "3357b8 solid" },
+  yellow = { "gb", "f2c221 solid" },
+  gold = { "gb", "c79933 solid" },
+  silver = { "gb", "bdbfc7 solid" },
+  crystal = { "gbc", "85c4e6 glitter" },
+  firered = { "gba", "d1332e clear" },
+  leafgreen = { "gba", "339e52 clear" },
+  ruby = { "gba", "b22930 clear" },
+  sapphire = { "gba", "3654c2 clear" },
+  emerald = { "gba", "219e6e clear" },
+}
+
 function SlotCarts.title(version)
   local info = GameVersion.info(version) or {}
   return (info.displayName or ("Pokemon " .. (info.label or version))) .. " G1R" -- no brackets: slot hides ( ) and [ ] in a cart's name
@@ -106,7 +127,15 @@ end
 
 function SlotCarts.portJson(version, cover)
   local title = SlotCarts.title(version)
-  return table.concat({
+  local look = SlotCarts.LOOKS[version]
+  local lookLines = {}
+  if look then
+    lookLines = {
+      '    "slot_cart": ' .. jsonString(look[1]) .. ",",
+      '    "slot_shell": ' .. jsonString(look[2]) .. ",",
+    }
+  end
+  local lines = {
     "{",
     '  "version": 2,',
     '  "name": ' .. jsonString("gen1recomp_" .. version .. ".zip") .. ",",
@@ -114,6 +143,7 @@ function SlotCarts.portJson(version, cover)
     '  "items_opt": null,',
     '  "attr": {',
     '    "title": ' .. jsonString(title) .. ",",
+    "LOOK",
     '    "desc": ' .. jsonString(title .. ": gen1recomp_slot_modded, made by its shelf for this imported game.") .. ",",
     '    "inst": "Made by the gen1recomp shelf for an imported game.",',
     '    "genres": ["adventure", "rpg"],',
@@ -128,7 +158,16 @@ function SlotCarts.portJson(version, cover)
     "  }",
     "}",
     "",
-  }, "\n")
+  }
+  local out = {}
+  for _, line in ipairs(lines) do
+    if line == "LOOK" then
+      for _, l in ipairs(lookLines) do out[#out + 1] = l end
+    else
+      out[#out + 1] = line
+    end
+  end
+  return table.concat(out, "\n")
 end
 
 -- The box art path as port.json gives it: relative to the game folder when
