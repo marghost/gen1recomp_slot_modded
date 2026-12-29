@@ -104,6 +104,11 @@ if [ "${CFW_NAME:-}" = "slot" ]; then
   [ -n "$swapped" ] && SDL_GAMECONTROLLERCONFIG="$swapped"
   echo "pad map: A/B swapped for slot"
 fi
+# marghost fork: SELECT+X screenshots go next to slot's own screenshots
+# (src/shelf/Screenshot.lua); elsewhere they stay in the save folder
+if [ "${CFW_NAME:-}" = "slot" ]; then
+  export POKEPORT_SCREENSHOT_DIR="${SLOT_ROOT:-/mnt/sdcard}/Screenshots/PORTS/Gen1recomp"
+fi
 export SDL_GAMECONTROLLERCONFIG
 echo "pad map: $SDL_GAMECONTROLLERCONFIG"
 # Mali / H700: prefer GLES where available

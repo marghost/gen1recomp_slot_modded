@@ -5,7 +5,8 @@
 -- Page / Back legend.  LEFT / RIGHT (or L1 / R1) turn the page.
 --
 -- SCREEN & SOUND lists slot's DEFAULT keys: slot keeps them working while a
--- port runs, but they can be remapped in slot's settings.
+-- port runs, but they can be remapped in slot's settings.  Its SEL+X row is
+-- gen1recomp's own screenshot (src/shelf/Screenshot.lua), on slot's combo.
 
 local CheatSheet = {}
 
@@ -97,6 +98,7 @@ function CheatSheet.pages(opts)
       { "SEL+LEFT / RIGHT", "Blue light" },
       { "VOL+ / VOL-", "Volume" },
       { "VOL+ + VOL-", "Mute" },
+      { "SEL+X", "Screenshot" },
     },
     afterRule = {
       { "Close lid", "Sleep, screen off" },

@@ -755,6 +755,8 @@ local driverHost = {
 
 -- marghost fork: the MENU button's pause menu (src/shelf/PauseMenu.lua)
 local PauseMenu = require("src.shelf.PauseMenu")
+-- marghost fork: SELECT+X / F12 screenshots (src/shelf/Screenshot.lua)
+local Screenshot = require("src.shelf.Screenshot")
 local function pauseHost()
   return {
     game = Game,
@@ -1327,6 +1329,7 @@ function love.draw()
   HostDisplay.beginFrame("game", Game)
   Game:draw()
   PauseMenu.draw() -- marghost fork
+  Screenshot.draw() -- marghost fork
   -- frame capture requested by a driver
   if Game.capturePath then
     local path = Game.capturePath
@@ -1357,6 +1360,7 @@ function love.keypressed(key, scancode, isrepeat)
   end
   if Importer then return Importer:keypressed(key) end
   if not Game then return end
+  if Screenshot.keyPressed(key, PauseMenu.isOpen()) then return end -- marghost fork
   if PauseMenu.keyPressed(key, pauseHost()) then return end -- marghost fork
   if key == "f3" then
     return FrameProfiler.keypressed(key, Game, require("src.core.Input"))
@@ -1397,6 +1401,7 @@ function love.gamepadpressed(joystick, button)
   end
   if Importer then return Importer:gamepadpressed(joystick, button) end
   if not Game then return end
+  if Screenshot.padPressed(joystick, button, PauseMenu.isOpen()) then return end -- marghost fork
   if PauseMenu.padPressed(button, pauseHost()) then return end -- marghost fork
   Game:gamepadpressed(joystick, button)
 end
@@ -1422,6 +1427,7 @@ function love.gamepadreleased(joystick, button)
   end
   if Importer then return Importer:gamepadreleased(joystick, button) end
   if not Game then return end
+  if Screenshot.padReleased(button) then return end -- marghost fork
   if PauseMenu.padReleased(button) then return end -- marghost fork
   Game:gamepadreleased(joystick, button)
 end

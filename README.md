@@ -49,6 +49,7 @@ Three kinds of changes are implemented:
 | [Pause menu and cheat sheet](#-pause-menu-and-button-cheat-sheet) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Mod sections in OPTION](#-mod-sections-in-option) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Quick resume](#-quick-resume) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
+| [Screenshots](#-screenshots) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Voxel defaults](#-voxel-defaults) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [A/B button fix](#-ab-button-fix) | 🎮 Console setup | – | ✅ | ✅ | ✅ |
 | [Wi-Fi on demand](#-wi-fi-on-demand) | 🎮 Console setup | – | ✅ | ✅ | ✅ |
@@ -194,6 +195,12 @@ Gives each mod with settings its own section at the bottom of **START → OPTION
 `engine/src/shelf/QuickResume.lua` · every game
 
 A game with a save skips its intro, title screen and CONTINUE menu and goes **straight into the world**. When a save state is newer than the save, you start right there. To see the title screen (NEW GAME, OPTION), press A on the shelf, then **hold B** while the game loads.
+
+## 🔧 Screenshots
+
+`engine/src/shelf/Screenshot.lua` · **SELECT + X** in any game
+
+Saves a picture of the whole screen, exactly as you see it, next to slot's own screenshots in `Screenshots/PORTS/Gen1recomp/` on the card, named by date and time like slot's. slot doesn't show them in its menu: they are plain PNG files. A short "SCREENSHOT SAVED" shows at the top (it isn't in the picture).
 
 ## 🔧 Voxel defaults
 
