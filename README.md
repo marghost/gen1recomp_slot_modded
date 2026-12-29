@@ -299,6 +299,28 @@ Copy your game files into `Games/PORTS/gen1recomp/lovegame/`, for example `Games
 
 With it installed, this pack sets it to MEDIUM ([voxel defaults](#-voxel-defaults)) and the [3D battles](#-3d-battles) mod puts Red/Blue/Yellow battles in the 3D map.
 
+### Optional: quality-of-life mods
+
+Community mods tested together with this pack on the RG35XXSP (save states, pause menu, 3D battles, screenshots). They are **not part of this pack**: get each one from its own page. They are for Red/Blue/Yellow.
+
+| Mod | Author | What it adds | Folder |
+|---|---|---|---|
+| [QoL Toggles](https://github.com/ShaneMcGovernIE/qol_toggles) | ShaneMcGovernIE | A page of switches: run with **B**, quick nurse, instant text, field moves without an HM slave, auto Cut, TMs that never break and more | `qol_toggles` |
+| [Exp Share](https://github.com/ShaneMcGovernIE/exp_share) | ShaneMcGovernIE | Party-wide EXP with one short line instead of one per Pokémon | `exp_share` |
+| [Useful Move Info](https://github.com/ShaneMcGovernIE/useful-move-info) | ShaneMcGovernIE | **START** on a move in battle: type, power, accuracy, effect (**A** pages through) | `useful_move_info` |
+| [Battle Move Info](https://github.com/masterwebx/gen1recomp-battle-move-info) | masterwebx | A **!** after TYPE/ for super effective, **LEFT / RIGHT** for power and accuracy | `MOVE_MATCHUP` |
+| [PokéBag+](https://github.com/Code-Grub/pokebag-plus) | Code-Grub | The bag in four pockets (ITEMS, BALLS, KEY ITEMS, TM/HM) with **LEFT / RIGHT**, vanilla look and order, TM/HM move names | `pokebag_plus` |
+
+1. Download each mod's release zip.
+2. Make the folder `Games/PORTS/gen1recomp/lovegame/mods/<Folder>/` with the name from the table and unzip **inside** it (these zips have no folder of their own). Battle Move Info's zip also holds an older `MOVE_MATCHUP-1.0.6.zip`: delete it.
+3. Start Red, Blue or Yellow.
+
+Settings used on the RG35XXSP:
+
+- **QOL TOGGLES** (START → OPTION): turn RUN (HOLD B), QUICK NURSE, AUTO CUT and INSTANT TEXT ON. Its other defaults are kept.
+- **EXP SHARE** (START → OPTION) starts OFF: set it to GEN 5+.
+- QoL Toggles and Exp Share also run in Gold/Silver/Crystal, and Exp Share in FireRed/LeafGreen too. To keep them to Red/Blue/Yellow, switch them off in START → MODS while playing those games.
+
 ## Update the pack
 
 Unzip the new pack and copy it into `Games/PORTS/` again, replacing files. Saves, states, settings, imported games and other mods stay as they are.
