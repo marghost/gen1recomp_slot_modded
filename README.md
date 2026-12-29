@@ -46,6 +46,7 @@ Three kinds of changes are implemented:
 | [Fast-forward badge](#-fast-forward-badge) | 🧩 Mod | **FAST-FWD BADGE** | ✅ | ✅ | ✅ |
 | [RG35XXSP presets](#-rg35xxsp-presets) | 🧩 Mod | – | ✅ | ✅ | – |
 | [Game shelf](#-game-shelf) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
+| [Game carts](#-game-carts) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Pause menu and cheat sheet](#-pause-menu-and-button-cheat-sheet) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Mod sections in OPTION](#-mod-sections-in-option) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Quick resume](#-quick-resume) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
@@ -154,13 +155,24 @@ Starts every Game Boy game with the settings that play best on the RG35XXSP, so 
 
 `engine/src/shelf/` · a new game picker in slot's style
 
-One big cart per imported game, with battery and clock on top and slot's button bar at the bottom. It opens at every start and every time you quit a game.
+One big cart per imported game, with battery and clock on top and slot's button bar at the bottom. It opens when you start the gen1recomp cart and every time you quit a game started from it.
 
 - **All 11 games** have their own cart: Game Boy carts in each game's colour, a clear GBC cart for Crystal, clear GBA carts for the GBA games.
 - **Box art**: each cart wears its game's US box art as its label. It is downloaded once per game on the console (from [libretro-thumbnails](https://github.com/libretro-thumbnails)), never shipped in this pack. Until then the cart shows the game's title logo.
 - **Original layout**: SELECT opens the official gen1recomp launcher, unchanged (importing ROMs, mods, settings, online). **L2 + R2** brings you back to the shelf.
 
 The official launcher may not be changed or shared (its licence, term 2), so the shelf is a separate launcher written from scratch, as that licence asks of forks.
+
+## 🔧 Game carts
+
+`engine/src/shelf/SlotCarts.lua` · a cart per game on slot_modded's Ports shelf
+
+Every imported game also gets its own cart on slot_modded's Ports shelf, next to the gen1recomp cart: **Pokemon Red Version (G1R)**, **Pokemon Gold Version (G1R)** and so on, labelled with the game's box art. It starts straight into that game, with no game shelf in between, and quitting goes back to slot's game list.
+
+- **Made by the game shelf**: each time it opens, it writes a small `Gen1recomp <Game>.sh` script beside `Gen1recomp.sh` and a `gen1recomp_<game>.port.json` in the `gen1recomp` folder. All carts share the same `gen1recomp` folder, saves and mods.
+- **New carts show after a restart**: slot reads the Ports folder when it starts, so open the gen1recomp cart once after importing a game, quit, and restart the console.
+- **Label**: the box art the game shelf downloaded. A game without box art yet gets its label at a later start, once the art is there.
+- **Removed by itself**: a game that is no longer imported loses its cart. Only carts made by the game shelf are removed, never your own scripts.
 
 ## 🔧 Pause menu and button cheat sheet
 
@@ -295,6 +307,7 @@ This pack sets it to MEDIUM ([voxel defaults](#-voxel-defaults)). The first star
 3. Pick the game's tab (L1 / R1), then **Choose ROM**. gen1recomp checks the file, decodes what it needs once, and keeps it next to the game on the card. Do this once per game.
 4. Press **L2 + R2** to go back to the shelf: your game has its cart. With Wi-Fi saved, its box art arrives by itself.
 5. Press **A** to play.
+6. Quit and restart the console: the game now also has its own cart on the Ports shelf ([game carts](#-game-carts)).
 
 <p align="center">
 <img src="docs/screenshots/shelf-empty.png" width="60%" alt="The empty shelf: NO GAMES IMPORTED, PRESS SELECT TO IMPORT A ROM">
@@ -328,7 +341,7 @@ Unzip the new pack and copy it into `Games/PORTS/` again, replacing files. Saves
 
 ## Remove the pack
 
-Copy the official `Gen1recomp.sh` and `gen1recomp` folder over the card's again, replacing files, then delete `Games/PORTS/gen1recomp/lovegame/src/shelf/`, `Games/PORTS/gen1recomp/lovegame/assets/slotshelf/` and the mod folders `quick_state`, `sv69_battle`, `gbc_frame`, `speed_badge` and `my_presets` in `lovegame/mods/`. Your saves are kept.
+Copy the official `Gen1recomp.sh` and `gen1recomp` folder over the card's again, replacing files, then delete `Games/PORTS/gen1recomp/lovegame/src/shelf/`, `Games/PORTS/gen1recomp/lovegame/assets/slotshelf/` and the mod folders `quick_state`, `sv69_battle`, `gbc_frame`, `speed_badge` and `my_presets` in `lovegame/mods/`, the `Gen1recomp <Game>.sh` scripts in `Games/PORTS/` and the `gen1recomp_*.port.json` files in `Games/PORTS/gen1recomp/`. Your saves are kept.
 
 # Buttons
 
@@ -338,6 +351,7 @@ Copy the official `Gen1recomp.sh` and `gen1recomp` folder over the card's again,
 | | A or START | Play |
 | | B | Back to slot |
 | | SELECT | Original layout (import games, mods, settings) |
+| Game cart (Ports shelf) | A | Straight into that game |
 | Original layout | L2 + R2 | Back to the shelf |
 | In a game | MENU (short press) | Pause menu |
 | | Hold MENU | Save to AUTO and quit |
@@ -355,6 +369,7 @@ slot's own shortcuts keep working in the game: SELECT + D-pad for brightness and
 | A and B are swapped | Use the pack's `Gen1recomp.sh`, not the official one (step 3) |
 | A game won't import | Only the exact US versions work: compare your file with [the official list](https://github.com/bryanthaboi/gen1recomp#quick-start) |
 | No box art | Set up Wi-Fi in slot. The shelf tries again at the next start |
+| A game has no cart of its own | Open the gen1recomp cart once (the shelf makes the carts), quit, and restart the console |
 | Something broke after an official update | This pack only fits the version in its name. Wait for the matching pack, or reinstall the official 0.4.20 |
 
 # This repo

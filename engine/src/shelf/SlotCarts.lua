@@ -1,0 +1,172 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- One cart per imported game on slot's Ports shelf (gen1recomp_slot_modded).
+--
+-- Each time the shelf opens (and when a box art download lands) this writes,
+-- for every imported game, beside Gen1recomp.sh:
+--   * "Gen1recomp <Game>.sh": sets POKEPORT_GAME and runs Gen1recomp.sh, so
+--     the engine boots straight into that game (src/core/LaunchOptions.lua)
+--     and quitting goes back to slot's game list;
+--   * gen1recomp/gen1recomp_<game>.port.json: the cart's title,
+--     "Pokemon Red Version (G1R)", and its label art, the box art the shelf
+--     downloaded (src/shelf/BoxArt.lua).  It is only written once that art
+--     exists: slot makes a port's label once, and without its own art the
+--     label would fall back to gen1recomp/cover.png.
+-- A cart whose game is no longer imported is removed again, but only a
+-- script this file wrote (it carries MARKER); a player's own scripts are
+-- never touched.
+--
+-- Only under slot: Gen1recomp.sh exports POKEPORT_SLOT_SCRIPT (its own full
+-- path) there.  Anywhere else this does nothing.
+
+local GameVersion = require("src.core.GameVersion")
+
+local SlotCarts = {}
+
+local MARKER = "gen1recomp_slot_modded game cart"
+
+local function readFile(path)
+  local f = io.open(path, "rb")
+  if not f then return nil end
+  local body = f:read("*a")
+  f:close()
+  return body
+end
+
+-- Writes only when the content changed: the card is flash, and an unchanged
+-- file keeps slot's own view of it as it was.
+local function writeFile(path, body)
+  if readFile(path) == body then return false end
+  local f, err = io.open(path, "wb")
+  if not f then
+    print("slot carts: cannot write " .. path .. ": " .. tostring(err))
+    return false
+  end
+  f:write(body)
+  f:close()
+  return true
+end
+
+local function dirOf(path)
+  return (path:match("^(.*)/[^/]*$")) or "."
+end
+
+local function jsonString(s)
+  return '"' .. tostring(s):gsub('[%c"\\]', function(c)
+    if c == '"' then return '\\"' end
+    if c == "\\" then return "\\\\" end
+    return string.format("\\u%04x", c:byte())
+  end) .. '"'
+end
+
+function SlotCarts.title(version)
+  local info = GameVersion.info(version) or {}
+  return (info.displayName or ("Pokemon " .. (info.label or version))) .. " Version (G1R)"
+end
+
+function SlotCarts.scriptName(version)
+  local info = GameVersion.info(version) or {}
+  return "Gen1recomp " .. (info.label or version) .. ".sh"
+end
+
+function SlotCarts.jsonName(version)
+  return "gen1recomp_" .. version .. ".port.json"
+end
+
+function SlotCarts.script(version, launcher)
+  return table.concat({
+    "#!/bin/bash",
+    "# " .. SlotCarts.title(version) .. ": gen1recomp straight into this game.",
+    "# " .. MARKER .. ": made by the gen1recomp shelf (src/shelf/SlotCarts.lua),",
+    "# which removes it again when the game is no longer imported.",
+    "export POKEPORT_GAME=" .. version,
+    'exec "${BASH:-bash}" "$(cd "$(dirname "$0")" && pwd)/' .. launcher .. '" "$@"',
+    "",
+  }, "\n")
+end
+
+function SlotCarts.portJson(version, cover)
+  local title = SlotCarts.title(version)
+  return table.concat({
+    "{",
+    '  "version": 2,',
+    '  "name": ' .. jsonString("gen1recomp_" .. version .. ".zip") .. ",",
+    '  "items": [' .. jsonString(SlotCarts.scriptName(version)) .. "],",
+    '  "items_opt": null,',
+    '  "attr": {',
+    '    "title": ' .. jsonString(title) .. ",",
+    '    "desc": ' .. jsonString(title .. ": gen1recomp_slot_modded, made by its shelf for this imported game.") .. ",",
+    '    "inst": "Made by the gen1recomp shelf for an imported game.",',
+    '    "genres": ["adventure", "rpg"],',
+    '    "porter": ["gen1recomp", "marghost"],',
+    '    "image": {',
+    '      "covers": [' .. jsonString(cover) .. "]",
+    "    },",
+    '    "rtr": true,',
+    '    "runtime": null,',
+    '    "reqs": [],',
+    '    "arch": ["aarch64"]',
+    "  }",
+    "}",
+    "",
+  }, "\n")
+end
+
+-- The box art path as port.json gives it: relative to the game folder when
+-- the art is inside it (portable mode), else absolute.
+local function coverPath(gameDir, art)
+  local prefix = gameDir:gsub("/+$", "") .. "/"
+  if art:sub(1, #prefix) == prefix then return art:sub(#prefix + 1) end
+  return art
+end
+
+local function hasArt(path)
+  local f = io.open(path, "rb")
+  if not f then return false end
+  local magic = f:read(8)
+  f:close()
+  return magic == require("src.shelf.BoxArt").PNG_MAGIC
+end
+
+-- ready: list of imported versions.  opts (tests): { script = path to
+-- Gen1recomp.sh, artPath = fn(version) }.  Returns { made = {...},
+-- removed = {...} } or nil when not under slot.
+function SlotCarts.sync(ready, opts)
+  opts = opts or {}
+  local launcherPath = opts.script or os.getenv("POKEPORT_SLOT_SCRIPT")
+  if not launcherPath or launcherPath == "" then return nil end
+  local portsDir = dirOf(launcherPath)
+  local launcher = launcherPath:match("([^/]+)$")
+  local gameDir = opts.gameDir or (portsDir .. "/gen1recomp")
+  local artPath = opts.artPath or require("src.shelf.BoxArt").path
+
+  local wanted = {}
+  for _, version in ipairs(ready or {}) do wanted[version] = true end
+
+  local result = { made = {}, removed = {} }
+  for _, version in ipairs(GameVersion.ORDER) do
+    local scriptPath = portsDir .. "/" .. SlotCarts.scriptName(version)
+    local jsonPath = gameDir .. "/" .. SlotCarts.jsonName(version)
+    local existing = readFile(scriptPath)
+    local ours = existing == nil or existing:find(MARKER, 1, true) ~= nil
+    if wanted[version] and ours then
+      if writeFile(scriptPath, SlotCarts.script(version, launcher)) then
+        result.made[#result.made + 1] = SlotCarts.scriptName(version)
+      end
+      local art = artPath(version)
+      if hasArt(art) and writeFile(jsonPath, SlotCarts.portJson(version, coverPath(gameDir, art))) then
+        result.made[#result.made + 1] = SlotCarts.jsonName(version)
+      end
+    elseif not wanted[version] and existing and ours then
+      os.remove(scriptPath)
+      os.remove(jsonPath)
+      result.removed[#result.removed + 1] = SlotCarts.scriptName(version)
+    end
+  end
+  if #result.made > 0 or #result.removed > 0 then
+    print("slot carts: made " .. (#result.made > 0 and table.concat(result.made, ", ") or "nothing")
+      .. "; removed " .. (#result.removed > 0 and table.concat(result.removed, ", ") or "nothing"))
+  end
+  return result
+end
+
+return SlotCarts

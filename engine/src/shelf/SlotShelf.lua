@@ -197,6 +197,9 @@ function SlotShelf.new(hooks)
     if game.version == last then self.index = i end
   end
 
+  -- marghost fork: a cart per imported game on slot's Ports shelf (src/shelf/SlotCarts.lua)
+  self:syncSlotCarts()
+
   -- Fetch the box art of any imported game that has none yet.
   local missing = {}
   for _, game in ipairs(self.games) do
@@ -207,6 +210,15 @@ function SlotShelf.new(hooks)
     print("shelf art: fetching " .. table.concat(missing, ", "))
   end
   return self
+end
+
+-- Imported games only (not POKEPORT_SHELF_ALL's extra carts).
+function SlotShelf:syncSlotCarts()
+  if os.getenv("POKEPORT_SHELF_ALL") == "1" then return end
+  local ready = {}
+  for _, game in ipairs(self.games) do ready[#ready + 1] = game.version end
+  local ok, err = pcall(require("src.shelf.SlotCarts").sync, ready)
+  if not ok then print("slot carts: " .. tostring(err)) end
 end
 
 -- ---------------------------------------------------------------- actions
@@ -363,6 +375,7 @@ function SlotShelf:pollArt()
           if game.version == msg.version then game.art = require("src.shelf.BoxArt").load(game.version) end
         end
         print("shelf art: " .. tostring(msg.version) .. " downloaded")
+        self:syncSlotCarts() -- its cart's label art is here now
       else
         print("shelf art: " .. tostring(msg.version) .. " failed: " .. tostring(msg.err))
       end

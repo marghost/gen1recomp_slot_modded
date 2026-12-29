@@ -108,6 +108,11 @@ fi
 # (src/shelf/Screenshot.lua); elsewhere they stay in the save folder
 if [ "${CFW_NAME:-}" = "slot" ]; then
   export POKEPORT_SCREENSHOT_DIR="${SLOT_ROOT:-/mnt/sdcard}/Screenshots/PORTS/Gen1recomp"
+  # marghost fork: the shelf puts a cart per imported game beside this
+  # script, "Gen1recomp Red.sh" and so on (src/shelf/SlotCarts.lua); each
+  # sets POKEPORT_GAME and runs this script, straight into that game
+  export POKEPORT_SLOT_SCRIPT="$SHDIR/$(basename "$0")"
+  [ -n "${POKEPORT_GAME:-}" ] && echo "game cart: $POKEPORT_GAME"
 fi
 export SDL_GAMECONTROLLERCONFIG
 echo "pad map: $SDL_GAMECONTROLLERCONFIG"
