@@ -81,7 +81,7 @@ Save the exact moment you're at and come back to it, like an emulator's save sta
 
 ## 🧩 3D battles
 
-`mods/sv69_battle` (**SV69 3D Battles**) · Red, Blue, Yellow · needs [SuperVoxel69](#optional-supervoxel69-3d-world)
+`mods/sv69_battle` (**SV69 3D Battles**) · Red, Blue, Yellow · needs [SuperVoxel69](#5-add-supervoxel69-on-a-computer)
 
 With SuperVoxel69's 3D world on, battles happen **in the 3D map where you are standing** instead of on a white field. The battle itself is the original one: same moves, same text, same rules.
 
@@ -243,6 +243,7 @@ You need:
 | Wi-Fi set up in slot | For the ports runtime and the box art |
 | The official **gen1recomp 0.4.20** for the RG3**4**XXSP | [`gen1recomp-0.4.20-rg34xxsp-stockos64-mod.zip`](https://github.com/bryanthaboi/gen1recomp/releases/tag/v0.4.20) |
 | This pack | `gen1recomp_slot_modded-v0.4.20-mod.1.0.zip` from the [latest release](https://github.com/marghost/gen1recomp_slot_modded/releases/latest) |
+| **SuperVoxel69** (3D world, needed by the 3D battles) | Its [release page](https://github.com/bryanthaboi/supervoxel69/releases/latest) |
 | Your own US game files | Red, Blue, Yellow (`.gb`), Gold, Silver, Crystal (`.gbc`), FireRed, LeafGreen, Ruby, Sapphire, Emerald (`.gba`). Only the exact US versions import: see [the official list](https://github.com/bryanthaboi/gen1recomp#quick-start) |
 
 The pack's version says which official version it goes on: `v0.4.20-mod.1.0` = official **0.4.20**, pack release **mod.1.0**. Always use a pack made for the official version you install.
@@ -275,9 +276,19 @@ More about ports in slot_modded: [the Ports wiki page](https://github.com/margho
 
 ### 4. Add your games (on a computer)
 
-Copy your game files into `Games/PORTS/gen1recomp/lovegame/`, for example `Games/PORTS/gen1recomp/lovegame/Pokemon - Red Version.gb`. Eject the card safely and put it back in the console.  *You can also import them from where they are inside your SD Card Rom folders.*
+Copy your game files into `Games/PORTS/gen1recomp/lovegame/`, for example `Games/PORTS/gen1recomp/lovegame/Pokemon - Red Version.gb`.  *You can also import them from where they are inside your SD Card Rom folders.*
 
-### 5. First start (on the console)
+### 5. Add SuperVoxel69 (on a computer)
+
+[SuperVoxel69](https://github.com/bryanthaboi/supervoxel69) by gen1recomp's author turns the map into a 3D voxel world, and the [3D battles](#-3d-battles) mod needs it to put Red/Blue/Yellow battles in that world. It is a separate mod and **not part of this pack**: get it from its own page.
+
+1. Download its release zip and make the folder `Games/PORTS/gen1recomp/lovegame/mods/supervoxel69/`.
+2. Unzip it **inside** that folder (the zip has no folder of its own).
+3. Eject the card safely and put it back in the console.
+
+This pack sets it to MEDIUM ([voxel defaults](#-voxel-defaults)). The first start of each game then builds its 3D maps once: a few minutes on the console, keep it plugged in and don't press buttons on that screen (a press pauses it). Without SuperVoxel69 everything else still works: the map stays 2D and battles keep the white field.
+
+### 6. First start (on the console)
 
 1. Ports shelf → **gen1recomp** cart → **A**.
 2. The shelf says **NO GAMES IMPORTED**: press **SELECT** to open the original layout.
@@ -288,16 +299,6 @@ Copy your game files into `Games/PORTS/gen1recomp/lovegame/`, for example `Games
 <p align="center">
 <img src="docs/screenshots/shelf-empty.png" width="60%" alt="The empty shelf: NO GAMES IMPORTED, PRESS SELECT TO IMPORT A ROM">
 </p>
-
-### Optional: SuperVoxel69 (3D world)
-
-[SuperVoxel69](https://github.com/bryanthaboi/supervoxel69) by gen1recomp's author turns the map into a 3D voxel world. It is a separate mod and **not part of this pack**: get it from its own page.
-
-1. Download its release zip and make the folder `Games/PORTS/gen1recomp/lovegame/mods/supervoxel69/`.
-2. Unzip it **inside** that folder (the zip has no folder of its own).
-3. Start a game. The first start of each game builds its 3D maps once: a few minutes on the console, keep it plugged in and don't press buttons on that screen (a press pauses it).
-
-With it installed, this pack sets it to MEDIUM ([voxel defaults](#-voxel-defaults)) and the [3D battles](#-3d-battles) mod puts Red/Blue/Yellow battles in the 3D map.
 
 ### Optional: quality-of-life mods
 
