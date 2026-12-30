@@ -218,12 +218,26 @@ function SlotCarts.sync(ready, opts)
         result.made[#result.made + 1] = SlotCarts.scriptName(version)
       end
       local art = artPath(version)
+      local hadJson = io.open(jsonPath, "rb")
+      if hadJson then hadJson:close() end
       if BoxArt.isImage(art) and writeFile(jsonPath, SlotCarts.portJson(version, coverPath(gameDir, art))) then
         result.made[#result.made + 1] = SlotCarts.jsonName(version)
+        if not hadJson then
+          -- the label came after slot saw the cart (no Wi-Fi at import): slot
+          -- cut its label from gen1recomp/cover.png then, and cuts a label
+          -- only once, so drop that one and slot cuts the real one
+          local stem = SlotCarts.scriptName(version):gsub("%.sh$", "")
+          os.remove(slotRoot .. "/Labels/PORTS/" .. stem .. ".png")
+          os.remove(slotRoot .. "/Cache/Labels/PORTS/" .. stem .. ".lz4")
+        end
       end
     elseif not wanted[version] and existing and ours then
       os.remove(scriptPath)
       os.remove(jsonPath)
+      -- and the label slot cut for it, so a new import gets a fresh one
+      local stem = SlotCarts.scriptName(version):gsub("%.sh$", "")
+      os.remove(slotRoot .. "/Labels/PORTS/" .. stem .. ".png")
+      os.remove(slotRoot .. "/Cache/Labels/PORTS/" .. stem .. ".lz4")
       result.removed[#result.removed + 1] = SlotCarts.scriptName(version)
     end
   end

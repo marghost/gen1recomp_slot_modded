@@ -6,6 +6,11 @@
 -- main.lua loads, until the shelf draws its first frame.
 -- On only with POKEPORT_BOOT_SPLASH=1 (ports/rg35xxsp-slot/Gen1recomp.sh),
 -- which also skips the launcher's G1R Deluxe splash video (main.lua).
+-- A game cart (POKEPORT_GAME) boots its game before the first frame, and
+-- the game switches the window's fullscreen mode as it loads, which can leave
+-- the console's screen black until the game draws: while the picture is up,
+-- it is drawn again right after any such switch.  log.txt gets one line when
+-- it first shows, when it is drawn again, and when it ends.
 -- The picture is assets/slotshelf/boot_splash.png, drawn without the
 -- spinner by tools/make_port_boxart.py --splash --no-spinner; the dots and
 -- colours below are that script's SPIN_* values.
@@ -25,6 +30,12 @@ local STEPS_PER_SECOND = 12
 local wanted = os.getenv("POKEPORT_BOOT_SPLASH") == "1"
 local enabled = wanted
 local image
+local shownOnce, redraws = false, 0
+local startedAt = love and love.timer and love.timer.getTime and love.timer.getTime() or 0
+local function since()
+  local now = love.timer and love.timer.getTime and love.timer.getTime() or startedAt
+  return ("%.1f s"):format(now - startedAt)
+end
 
 local function colour(c) love.graphics.setColor(c[1] / 255, c[2] / 255, c[3] / 255, 1) end
 
@@ -64,6 +75,23 @@ function BootSplash.show()
   end
   g.pop()
   g.present()
+  if not shownOnce then
+    shownOnce = true
+    print("boot splash: shown")
+  end
+end
+
+-- While the picture is up, a fullscreen switch draws it again at once.
+if wanted and love and love.window and love.window.setFullscreen then
+  local setFullscreen = love.window.setFullscreen
+  love.window.setFullscreen = function(...)
+    local results = { setFullscreen(...) }
+    if enabled then
+      redraws = redraws + 1
+      BootSplash.show()
+    end
+    return unpack(results)
+  end
 end
 
 -- Whether this run uses the loading screen (POKEPORT_BOOT_SPLASH=1), even
@@ -72,6 +100,10 @@ function BootSplash.active() return wanted end
 
 -- The shelf (or a game) draws from here on: drop the picture.
 function BootSplash.finish()
+  if enabled and shownOnce then
+    print(("boot splash: off at the first frame (%s, drawn again %d time(s) after a window change)")
+      :format(since(), redraws))
+  end
   enabled = false
   image = nil
 end

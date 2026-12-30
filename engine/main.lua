@@ -997,6 +997,8 @@ end
 function love.load(args)
   BootSplash.show() -- marghost fork
   BootTiming.mark("love.load") -- marghost fork
+  -- marghost fork: a brand-new install's settings (src/shelf/FirstRun.lua)
+  if not os.getenv("POKEPORT_DRIVER") then pcall(require("src.shelf.FirstRun").apply) end
   if os.getenv("POKEPORT_BACKGROUND") == "1" and love.audio then
     love.audio.setVolume(0)
     love.audio.setVolume = function() end

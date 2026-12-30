@@ -6,8 +6,11 @@
 --
 -- One big cart in the middle, LEFT / RIGHT to browse, A or START to play,
 -- B to quit back to the OS, SELECT to open the default layout.  Only games
--- whose ROM is imported are shown; each cart wears its game's title logo,
--- read from the player's own imported cache.
+-- whose ROM is imported are shown; each cart wears its game's box art
+-- (src/shelf/BoxArt.lua), or its name in slot's font until that art is
+-- downloaded.  The GAMES page
+-- (src/shelf/GamesMenu.lua) imports the games found on the SD card: it opens
+-- at start with POKEPORT_OPEN_IMPORT=1 and with A on the empty shelf.
 --
 -- main.lua treats this object like the default launcher: every love callback
 -- it forwards to the launcher has a method here, most of them no-ops.
@@ -100,44 +103,30 @@ local function tintedShell(file, colour, alphaScale)
   return img
 end
 
--- The game's title logo from its imported cache (Gen 1 and Gen 2 store one
--- at assets/generated/title/pokemon_logo.png).  Red may also sit in the
--- legacy un-prefixed cache.
-local function titleLogo(version)
-  local CacheFs = require("src.import.CacheFs")
-  local rel = "assets/generated/title/pokemon_logo.png"
-  local paths = { GameVersion.cachePrefix(version) .. rel }
-  if version == "red" then paths[#paths + 1] = rel end
-  for _, path in ipairs(paths) do
-    local ok, bytes = pcall(CacheFs.readAt, path)
-    if ok and type(bytes) == "string" and #bytes > 0 then
-      local okData, data = pcall(function()
-        return love.image.newImageData(love.filesystem.newFileData(bytes, "logo.png"))
-      end)
-      if okData and data then
-        local r, g, b = data:getPixel(0, 0)
-        local img = love.graphics.newImage(data)
-        img:setFilter("nearest", "nearest")
-        return img, { r, g, b }
-      end
-    end
-  end
-  return nil
-end
+-- One UTF-8 character at a time (a byte at a time would split "é" or "…",
+-- which the importer's step names can hold).
+local UTF8_CHAR = "[%z\1-\127\194-\244][\128-\191]*"
 
 local function spacedWidth(font, text, spacing)
   local w = 0
-  for ch in text:gmatch(".") do w = w + font:getWidth(ch) + spacing end
+  for ch in text:gmatch(UTF8_CHAR) do w = w + font:getWidth(ch) + spacing end
   return math.max(0, w - spacing)
 end
 
 local function spacedPrint(font, text, x, y, spacing)
   love.graphics.setFont(font)
-  for ch in text:gmatch(".") do
+  for ch in text:gmatch(UTF8_CHAR) do
     love.graphics.print(ch, math.floor(x + 0.5), math.floor(y + 0.5))
     x = x + font:getWidth(ch) + spacing
   end
 end
+
+SlotShelf.spacedPrint = spacedPrint
+SlotShelf.spacedWidth = spacedWidth
+
+-- POKEPORT_OPEN_IMPORT opens the GAMES page once per run, not each time the
+-- player comes back to the shelf.
+local openedFromEnv = false
 
 function SlotShelf.new(hooks)
   local self = setmetatable({}, SlotShelf)
@@ -157,10 +146,31 @@ function SlotShelf.new(hooks)
 
   self.legendA = newImage(ASSETS .. "buttonlegend_round_a.png")
   self.legendB = newImage(ASSETS .. "buttonlegend_round_b.png")
+  self.legendY = newImage(ASSETS .. "buttonlegend_round_y.png")
+  self.legendStart = newImage(ASSETS .. "buttonlegend_long_start.png")
   self.legendSelect = newImage(ASSETS .. "buttonlegend_long_select.png")
   self.barBack = newImage(ASSETS .. "slot_back_dark.png")
   self.barFront = newImage(ASSETS .. "slot_front_dark.png")
 
+  self:loadGames()
+
+  -- marghost fork: a cart per imported game on slot's Ports shelf (src/shelf/SlotCarts.lua)
+  self:syncSlotCarts()
+  self:fetchArt()
+
+  if os.getenv("POKEPORT_OPEN_IMPORT") == "1" and not openedFromEnv then
+    openedFromEnv = true
+    -- opened by slot (its install / gen1recomp Tools): closing the page goes
+    -- straight back to slot's Ports shelf
+    self:openGames(true)
+  end
+  return self
+end
+
+-- The imported games, one cart each.
+function SlotShelf:loadGames()
+  self.index = 1
+  self.slide = 0
   self.games = {}
   local RomImporter = require("src.import.RomImporter")
   for _, version in ipairs(GameVersion.ORDER) do
@@ -170,7 +180,6 @@ function SlotShelf.new(hooks)
     if ok and ready then
       local kind = shellFor(version)
       local shell = SHELLS[kind]
-      local logo, logoBg = titleLogo(version)
       local colour = COLOURS[version] or { 0.5, 0.5, 0.5 }
       local clear = CLEAR[version] and shell.clear ~= nil
       self.games[#self.games + 1] = {
@@ -180,8 +189,6 @@ function SlotShelf.new(hooks)
         clear = clear,
         image = tintedShell(clear and shell.clear or shell.file, colour, clear and CLEAR_ALPHA or 1),
         interior = clear and tintedShell(shell.interior, colour, CLEAR_ALPHA) or nil,
-        logo = logo,
-        logoBg = logoBg,
         art = require("src.shelf.BoxArt").load(version),
         colour = colour,
       }
@@ -196,11 +203,11 @@ function SlotShelf.new(hooks)
   for i, game in ipairs(self.games) do
     if game.version == last then self.index = i end
   end
+end
 
-  -- marghost fork: a cart per imported game on slot's Ports shelf (src/shelf/SlotCarts.lua)
-  self:syncSlotCarts()
-
-  -- Fetch the box art of any imported game that has none yet.
+-- Fetch the box art of any imported game that has none yet.
+function SlotShelf:fetchArt()
+  if self.artChannel then return end
   local missing = {}
   for _, game in ipairs(self.games) do
     if not game.art then missing[#missing + 1] = game.version end
@@ -218,7 +225,49 @@ function SlotShelf.new(hooks)
     print("shelf art: fetching " .. table.concat(missing, ", ")
       .. (#labels > 0 and ("; cart labels " .. table.concat(labels, ", ")) or ""))
   end
-  return self
+end
+
+-- The GAMES page: import the games found on the card, remove the gone ones.
+-- quitAfter (opened by slot with POKEPORT_OPEN_IMPORT=1): closing the page
+-- quits gen1recomp, once the new game carts have their slot labels.
+function SlotShelf:openGames(quitAfter)
+  if self.gamesMenu or self.leaving then return end
+  self.gamesMenu = require("src.shelf.GamesMenu").new(self, {
+    fromSlot = quitAfter,
+    onClose = function(changed)
+      self.gamesMenu = nil
+      if changed then
+        self:loadGames()
+        self:syncSlotCarts()
+        self:fetchArt()
+      end
+      if quitAfter then self:exitToSlot() end
+    end,
+  })
+end
+
+-- Back to slot: at once, or when the box art / cart label download ends
+-- (each label lets its game cart get its port.json), at most 60 s; without
+-- Wi-Fi the download gives up at once.  A label that did not come is fetched
+-- the next time the shelf opens (fetchArt), so a short note says so first.
+local EXIT_WAIT = 60
+local NOTE_TIME = 3
+function SlotShelf:exitToSlot()
+  self.exiting = 0
+  self.artFailed = false
+  print("games page: back to slot" .. (self.artChannel and " after the cart labels" or ""))
+end
+
+function SlotShelf:updateExit(dt)
+  self.exiting = self.exiting + dt
+  if self.exitQuit then return end
+  if self.artChannel and self.exiting <= EXIT_WAIT then return end
+  if self.artFailed or self.artChannel then
+    self.exitNote = self.exitNote or self.exiting
+    if self.exiting - self.exitNote < NOTE_TIME then return end
+  end
+  self.exitQuit = true
+  love.event.quit()
 end
 
 -- Imported games only (not POKEPORT_SHELF_ALL's extra carts).
@@ -241,6 +290,7 @@ end
 
 function SlotShelf:play()
   local game = self.games[self.index]
+  if not game and not self.leaving then return self:openGames() end
   if not game or self.leaving then return end
   self.leaving = true
   pcall(function()
@@ -264,26 +314,31 @@ local ACTIONS = {
   left = function(self) self:move(-1) end,
   right = function(self) self:move(1) end,
   play = function(self) self:play() end,
+  start = function(self) self:play() end,
   quit = function(self) self:quit() end,
   default = function(self) self:openDefault() end,
 }
 
 function SlotShelf:act(name)
   if self._inputBlocked or not name then return end
+  if self.exiting then return end
+  if self.gamesMenu then return self.gamesMenu:act(name) end
   local fn = ACTIONS[name]
   if fn then fn(self) end
 end
 
 local KEYS = {
   left = "left", a = "left", right = "right", d = "right",
-  ["return"] = "play", kpenter = "play", z = "play", space = "play",
+  up = "up", w = "up", down = "down", s = "down",
+  ["return"] = "start", kpenter = "start", z = "play", space = "play", c = "all",
   x = "quit", backspace = "quit", escape = "quit",
   tab = "default", lshift = "default", rshift = "default", f8 = "default",
 }
 
 local PAD = {
   dpleft = "left", dpright = "right", leftshoulder = "left", rightshoulder = "right",
-  a = "play", start = "play", b = "quit", select = "default",
+  dpup = "up", dpdown = "down",
+  a = "play", start = "start", b = "quit", y = "all", select = "default",
 }
 
 function SlotShelf:keypressed(key) self:act(KEYS[key]) end
@@ -294,12 +349,14 @@ function SlotShelf:gamepadpressed(_, button)
 end
 
 function SlotShelf:gamepadaxis(_, axis, value)
-  if axis ~= "leftx" then return end
-  if not self.stickHeld and math.abs(value) > 0.6 then
-    self.stickHeld = true
-    self:act(value < 0 and "left" or "right")
+  if axis ~= "leftx" and axis ~= "lefty" then return end
+  local held = axis == "leftx" and "stickHeld" or "stickHeldY"
+  if not self[held] and math.abs(value) > 0.6 then
+    self[held] = true
+    if axis == "leftx" then self:act(value < 0 and "left" or "right")
+    else self:act(value < 0 and "up" or "down") end
   elseif math.abs(value) < 0.3 then
-    self.stickHeld = false
+    self[held] = false
   end
 end
 
@@ -312,11 +369,12 @@ end
 
 function SlotShelf:joystickhat(joystick, _, direction)
   if joystick and joystick.isGamepad and joystick:isGamepad() then return end
-  if direction == "l" then self:act("left") elseif direction == "r" then self:act("right") end
+  if direction == "l" then self:act("left") elseif direction == "r" then self:act("right")
+  elseif direction == "u" then self:act("up") elseif direction == "d" then self:act("down") end
 end
 
 function SlotShelf:mousepressed(x, y, button)
-  if button ~= 1 then return end
+  if button ~= 1 or self.gamesMenu then return end
   local s, ox = self:transform()
   local bx = (x - ox) / s
   if bx < BASE_W * 0.25 then self:act("left")
@@ -387,6 +445,7 @@ function SlotShelf:pollArt()
         -- a cart label: its game cart can get its port.json now
         if tostring(msg.version):find("@label", 1, true) then self:syncSlotCarts() end
       else
+        self.artFailed = true
         print("shelf art: " .. tostring(msg.version) .. " failed: " .. tostring(msg.err))
       end
     end
@@ -397,6 +456,8 @@ end
 function SlotShelf:update(dt)
   self:testHarness()
   self:pollArt()
+  if self.exiting then self:updateExit(dt) end
+  if self.gamesMenu then self.gamesMenu:update(dt) end
   self.time = self.time + dt
   if self.slide ~= 0 then
     local step = dt / 0.18
@@ -424,7 +485,7 @@ end
 function SlotShelf:drawLabel(game, x, y, scale)
   local lx, ly, lw, lh = unpack(game.shell.label)
   lx, ly, lw, lh = x + lx * scale, y + ly * scale, lw * scale, lh * scale
-  local bg = game.logoBg or { 0.92, 0.92, 0.92 }
+  local bg = { 0.92, 0.92, 0.92 }
   love.graphics.setColor(bg[1], bg[2], bg[3], 1)
   love.graphics.rectangle("fill", lx, ly, lw, lh)
   if game.art then
@@ -439,12 +500,8 @@ function SlotShelf:drawLabel(game, x, y, scale)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(game.art, lx + (lw - iw * k) / 2, ly + (lh - ih * k) / 2, 0, k, k)
     love.graphics.setScissor()
-  elseif game.logo then
-    local iw, ih = game.logo:getDimensions()
-    local k = math.min((lw - 16 * scale) / iw, (lh - 16 * scale) / ih)
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(game.logo, lx + (lw - iw * k) / 2, ly + (lh - ih * k) / 2, 0, k, k)
   else
+    -- no box art yet: the game's name in slot's font (label.ttf)
     local name = game.title:gsub("^POKEMON ", "")
     local font = self.fontLabel
     local tw = font:getWidth(name)
@@ -497,6 +554,7 @@ function SlotShelf:drawBattery(x, y)
   return x + spacedWidth(font, p.percent .. "%", 1.5)
 end
 
+-- Draws a button picture and its text; returns the left and right x.
 function SlotShelf:drawLegend(img, text, x, y, alignRight)
   local size = 36
   local font = self.fontLegend
@@ -509,6 +567,7 @@ function SlotShelf:drawLegend(img, text, x, y, alignRight)
   end
   love.graphics.setColor(INK)
   spacedPrint(font, text, x + iw + 10, y + (size - font:getHeight()) / 2, 2)
+  return x, x + iw + 10 + tw
 end
 
 function SlotShelf:drawBar()
@@ -517,8 +576,20 @@ function SlotShelf:drawBar()
   if self.barBack then love.graphics.draw(self.barBack, (BASE_W - self.barBack:getWidth()) / 2, barY) end
   if self.barFront then love.graphics.draw(self.barFront, (BASE_W - self.barFront:getWidth()) / 2, barY) end
   local ly = barY + 11
-  self:drawLegend(self.legendB, "QUIT", 8, ly, false)
-  if #self.games > 0 then self:drawLegend(self.legendA, "PLAY", BASE_W - 8, ly, true) end
+  local left = { { "b", "QUIT" } }
+  local right = { { "a", #self.games > 0 and "PLAY" or "FIND GAMES" } }
+  if self.gamesMenu then left, right = self.gamesMenu:legends() end
+  if self.exiting then left, right = {}, {} end
+  local images = { a = self.legendA, b = self.legendB, y = self.legendY, start = self.legendStart }
+  local x = 8
+  for _, item in ipairs(left) do
+    local _, r = self:drawLegend(images[item[1]], item[2], x, ly, false)
+    x = r + 22
+  end
+  x = BASE_W - 8
+  for _, item in ipairs(right) do
+    x = self:drawLegend(images[item[1]], item[2], x, ly, true) - 22
+  end
 end
 
 function SlotShelf:drawTop()
@@ -527,6 +598,7 @@ function SlotShelf:drawTop()
   local clock = os.date("%H:%M")
   love.graphics.setColor(INK)
   spacedPrint(self.fontBar, clock, BASE_W - 16 - spacedWidth(self.fontBar, clock, 1.5), y - 1, 1.5)
+  if self.gamesMenu or self.exiting then return end
   -- SELECT hint in the middle of the top bar
   local img, text, font = self.legendSelect, "ORIGINAL LAYOUT", self.fontLegend
   local ih = 24
@@ -549,13 +621,31 @@ function SlotShelf:draw()
   love.graphics.scale(s)
 
   local n = #self.games
-  if n == 0 then
+  if self.exiting then
+    love.graphics.setColor(INK)
+    local a = "BACK TO THE PORTS SHELF"
+    spacedPrint(self.fontTitle, a, (BASE_W - spacedWidth(self.fontTitle, a, 3)) / 2, 180, 3)
+    love.graphics.setColor(DIM)
+    if self.exitNote then
+      local b = "NO WI-FI: THE CART LABELS COME"
+      local c = "NEXT TIME YOU OPEN GEN1RECOMP"
+      spacedPrint(self.fontLegend, b, (BASE_W - spacedWidth(self.fontLegend, b, 2)) / 2, 230, 2)
+      spacedPrint(self.fontLegend, c, (BASE_W - spacedWidth(self.fontLegend, c, 2)) / 2, 256, 2)
+    elseif self.artChannel then
+      local b = "GETTING THE CART LABELS..."
+      spacedPrint(self.fontLegend, b, (BASE_W - spacedWidth(self.fontLegend, b, 2)) / 2, 230, 2)
+    end
+  elseif self.gamesMenu then
+    self.gamesMenu:drawBody()
+  elseif n == 0 then
     love.graphics.setColor(INK)
     local a = "NO GAMES IMPORTED"
     spacedPrint(self.fontTitle, a, (BASE_W - spacedWidth(self.fontTitle, a, 3)) / 2, 170, 3)
     love.graphics.setColor(DIM)
-    local b = "PRESS SELECT TO IMPORT A ROM"
+    local b = "PRESS A TO FIND THE GAMES ON THE SD CARD"
     spacedPrint(self.fontLegend, b, (BASE_W - spacedWidth(self.fontLegend, b, 2)) / 2, 220, 2)
+    local c = "OR SELECT FOR THE ORIGINAL LAYOUT"
+    spacedPrint(self.fontLegend, c, (BASE_W - spacedWidth(self.fontLegend, c, 2)) / 2, 246, 2)
   else
     local spacing = 330
     local mainScale = 0.82

@@ -9,6 +9,9 @@ This **unofficial** add-on pack brings save states, a new skin made to integrate
 > [!IMPORTANT]
 > **This pack needs [slot_modded](https://github.com/marghost/slot_modded), marghost's fork of slot.** gen1recomp runs on the RG35XXSP as a PortMaster port, and the original slot can't run ports. slot_modded adds the PortMaster integration this pack depends on.
 
+> [!TIP]
+> **New: install in one press.** On slot_modded, press **A** on the **Get gen1recomp** cart on the Ports shelf: it downloads gen1recomp, this pack and SuperVoxel69 over Wi-Fi, then lets you pick the Pokémon games on your card. No computer needed. See [One-press install](#one-press-install).
+
 [Install](#install) · [Features](#features) · [Buttons](#buttons) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/marghost/gen1recomp_slot_modded/releases/latest)
 
 <p align="center">
@@ -45,6 +48,7 @@ Three kinds of changes are implemented:
 | [Battery and bezel](#-battery-and-bezel) | 🧩 Mod | **BATTERY AND BEZEL** | ✅ | ✅ | ✅ (AGS-102 frame) |
 | [Fast-forward badge](#-fast-forward-badge) | 🧩 Mod | **FAST-FWD BADGE** | ✅ | ✅ | ✅ |
 | [RG35XXSP presets](#-rg35xxsp-presets) | 🧩 Mod | – | ✅ | ✅ | – |
+| [GAMES page](#-games-page) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Game shelf](#-game-shelf) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Game carts](#-game-carts) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
 | [Pause menu and cheat sheet](#-pause-menu-and-button-cheat-sheet) | 🔧 Engine add-on | – | ✅ | ✅ | ✅ |
@@ -151,6 +155,20 @@ Starts every Game Boy game with the settings that play best on the RG35XXSP, so 
 | COLORS (Red/Blue/Yellow) | ADVANCED | Fuller colours |
 | VOXEL (if SuperVoxel69 is installed) | MEDIUM, no tilt | Smooth on the H700; the 3D view doesn't use tilt |
 
+## 🔧 GAMES page
+
+`engine/src/shelf/GamesMenu.lua` · opened by the one-press install, by **gen1recomp Tools → Import Games**, and by **A** on the empty shelf
+
+Lists the Pokémon games on your SD card (`Games/GB`, `GBC`, `GBA` and `lovegame/`, files with "pok" in their name) with each one's size and import time. Pick the ones you will play with **A** (**Y** picks all) and press **START**: they import one after the other.
+
+- **Imported games are left alone**: they show greyed as IMPORTED and are never imported twice.
+- **A game whose file is gone from the card** loses its cart and its decoded data. Its saves and save states are kept: put the file back and import it again to carry on.
+- **Gen 3 games take 6 to 10 minutes each** on the RG35XXSP and use battery: keep the console charging for more than one. Gen 1 and 2 games take seconds.
+
+<p align="center">
+<img src="docs/screenshots/games-page.png" width="60%" alt="The GAMES page: nine Pokémon games found on the card with their generation, size and import time, Red already imported, Gold and FireRed picked">
+</p>
+
 ## 🔧 Game shelf
 
 `engine/src/shelf/` · a new game picker in slot's style
@@ -158,7 +176,7 @@ Starts every Game Boy game with the settings that play best on the RG35XXSP, so 
 One big cart per imported game, with battery and clock on top and slot's button bar at the bottom. It opens when you start the gen1recomp cart and every time you quit a game started from it.
 
 - **All 11 games** have their own cart: Game Boy carts in each game's colour, a clear GBC cart for Crystal, clear GBA carts for the GBA games.
-- **Box art**: each cart wears its game's US box art as its label. It is downloaded once per game on the console (from [libretro-thumbnails](https://github.com/libretro-thumbnails)), never shipped in this pack. Until then the cart shows the game's title logo.
+- **Box art**: each cart wears its game's US box art as its label. It is downloaded once per game on the console (from [libretro-thumbnails](https://github.com/libretro-thumbnails)), never shipped in this pack. Until then the cart shows the game's name.
 - **Original layout**: SELECT opens the official gen1recomp launcher, unchanged (importing ROMs, mods, settings, online). **L2 + R2** brings you back to the shelf.
 
 The official launcher may not be changed or shared (its licence, term 2), so the shelf is a separate launcher written from scratch, as that licence asks of forks.
@@ -170,7 +188,7 @@ The official launcher may not be changed or shared (its licence, term 2), so the
 Every imported game also gets its own cart on slot_modded's Ports shelf, next to the gen1recomp cart: **Pokemon Red G1R**, **Pokemon Gold G1R** and so on, labelled with the game's real cart label. It starts straight into that game, with no game shelf in between, and quitting goes back to slot's game list.
 
 - **Made by the game shelf**: each time it opens, it writes a small `Pokemon <Game> G1R.sh` script beside `Gen1recomp.sh` and a `gen1recomp_<game>.port.json` in the `gen1recomp` folder. All carts share the same `gen1recomp` folder, saves and mods.
-- **New carts show after a restart**: slot reads the Ports folder when it starts, so open the gen1recomp cart once after importing a game, quit, and restart the console.
+- **New carts show at once** after an import from the one-press install or **gen1recomp Tools**. After an import started from the game shelf, quit and restart the console: slot reads the Ports folder when it starts.
 - **Label**: the real cart label, the same picture slot puts on its own carts, downloaded by the game shelf from slot's art server. A game without its label yet gets it at a later start, once the label is there.
 - **Real cart look**: with slot_modded **v1.16.2-mod.4.0** or newer, each cart looks like the real one: Game Boy carts in each game's colour for Red, Blue, Yellow, Gold and Silver, a glitter Game Boy Color cart for Crystal, clear GBA carts for the GBA games. Older slot_modded shows them as GBA carts.
 - **Removed by itself**: a game that is no longer imported loses its cart. Only carts made by the game shelf are removed, never your own scripts.
@@ -222,6 +240,8 @@ Saves a picture of the whole screen, exactly as you see it, next to slot's own s
 
 On a fresh install SuperVoxel69 would start at HIGH, which is too heavy for the H700. This sets it to **MEDIUM** (75% render scale, sky water) for the Game Boy games and FireRed/LeafGreen, and keeps it off for Ruby, Sapphire and Emerald, which are not tested on the RG35XXSP. Anything you change in VOXEL SETTINGS is kept.
 
+It also lets SuperVoxel69 0.1.13 skip its full 3D cache check at each start, so games open faster.
+
 ## 🎮 A/B button fix
 
 `console/Gen1recomp.sh`
@@ -248,6 +268,25 @@ gen1recomp's cart on slot_modded's Ports shelf gets its own label, title and loa
 
 # Install
 
+## One-press install
+
+You need an RG35XXSP running the slot_modded release with the **Get gen1recomp** cart (the one after v1.16.2-mod.4.0), Wi-Fi set up in slot, and your own US game files anywhere in the card's `Games/GB`, `Games/GBC` or `Games/GBA` folders, with "Pokemon" in their name.
+
+1. Go to the **Ports** shelf (L1 / R1) and press **A** on **Get gen1recomp**.
+2. Press **Y** to add the [quality-of-life mods](#optional-quality-of-life-mods) if you want them (**X** shows what they do), then **A** to install. slot downloads the official gen1recomp 0.4.20 and SuperVoxel69 from their own release pages and this pack from here, and checks every file before it goes in.
+3. gen1recomp opens on its [GAMES page](#-games-page): pick your games with **A** (**Y** picks all) and press **START**.
+4. Back on the Ports shelf, each game has its own cart. Press **A** to play. The first start of each game builds its 3D maps once: a few minutes, keep the console plugged in.
+
+Afterwards the cart is **gen1recomp Tools**:
+
+| Row | What it does |
+|---|---|
+| **Update** | Installs a newer pack. Saves, states, settings, games and mods stay |
+| **Import Games** | Opens the GAMES page: imports the games you added to the card, removes the carts of the ones you took off (saves kept) |
+| **QoL Mods** | Turns the quality-of-life mods on or off |
+
+## Manual install
+
 You need:
 
 | What | Where to get it |
@@ -261,7 +300,7 @@ You need:
 
 The pack's version says which official version it goes on: `v0.4.20-mod.1.0` = official **0.4.20**, pack release **mod.1.0**. Always use a pack made for the official version you install.
 
-### 1. Get slot_modded's ports ready (on the console)
+#### 1. Get slot_modded's ports ready (on the console)
 
 gen1recomp runs as a PortMaster port, from slot_modded's **Ports** shelf. That shelf and its ports runtime are slot_modded's PortMaster integration: the original slot doesn't have them.
 
@@ -271,7 +310,7 @@ gen1recomp runs as a PortMaster port, from slot_modded's **Ports** shelf. That s
 
 More about ports in slot_modded: [the Ports wiki page](https://github.com/marghost/slot_modded/wiki/Ports).
 
-### 2. Copy the official gen1recomp (on a computer)
+#### 2. Copy the official gen1recomp (on a computer)
 
 1. Turn the console off and put slot's SD card in your computer.
 2. Unzip `gen1recomp-0.4.20-rg34xxsp-stockos64-mod.zip`. You get `Gen1recomp.sh` and a `gen1recomp` folder.
@@ -282,16 +321,16 @@ More about ports in slot_modded: [the Ports wiki page](https://github.com/margho
    Games/PORTS/gen1recomp/
    ```
 
-### 3. Add this pack (on a computer)
+#### 3. Add this pack (on a computer)
 
 1. Unzip `gen1recomp_slot_modded-v0.4.20-mod.1.0.zip`. You get the same two names: `Gen1recomp.sh` and `gen1recomp`.
 2. Copy both into `Games/PORTS/` again, and choose **replace** / **merge** when your computer asks.
 
-### 4. Add your games (on a computer)
+#### 4. Add your games (on a computer)
 
 Copy your game files into `Games/PORTS/gen1recomp/lovegame/`, for example `Games/PORTS/gen1recomp/lovegame/Pokemon - Red Version.gb`.  *You can also import them from where they are inside your SD Card Rom folders.*
 
-### 5. Add SuperVoxel69 (on a computer)
+#### 5. Add SuperVoxel69 (on a computer)
 
 [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69) by gen1recomp's author turns the map into a 3D voxel world, and the [3D battles](#-3d-battles) mod needs it to put Red/Blue/Yellow battles in that world. It is a separate mod and **not part of this pack**: get it from its own page.
 
@@ -301,44 +340,45 @@ Copy your game files into `Games/PORTS/gen1recomp/lovegame/`, for example `Games
 
 This pack sets it to MEDIUM ([voxel defaults](#-voxel-defaults)). The first start of each game then builds its 3D maps once: a few minutes on the console, keep it plugged in and don't press buttons on that screen (a press pauses it). Without SuperVoxel69 everything else still works: the map stays 2D and battles keep the white field.
 
-### 6. First start (on the console)
+#### 6. First start (on the console)
 
 1. Ports shelf → **gen1recomp** cart → **A**.
-2. The shelf says **NO GAMES IMPORTED**: press **SELECT** to open the original layout.
-3. Pick the game's tab (L1 / R1), then **Choose ROM**. gen1recomp checks the file, decodes what it needs once, and keeps it next to the game on the card. Do this once per game.
-4. Press **L2 + R2** to go back to the shelf: your game has its cart. With Wi-Fi saved, its box art arrives by itself.
-5. Press **A** to play.
-6. Quit and restart the console: the game now also has its own cart on the Ports shelf ([game carts](#-game-carts)).
+2. The shelf says **NO GAMES IMPORTED**: press **A** to open the [GAMES page](#-games-page), pick your games and press **START**. (Or press **SELECT** for the original layout, pick the game's tab with L1 / R1, then **Choose ROM**, and **L2 + R2** to come back.)
+3. Each imported game has its cart on the shelf. With Wi-Fi saved, its box art arrives by itself.
+4. Press **A** to play.
+5. Quit and restart the console: each game now also has its own cart on the Ports shelf ([game carts](#-game-carts)).
 
 <p align="center">
-<img src="docs/screenshots/shelf-empty.png" width="60%" alt="The empty shelf: NO GAMES IMPORTED, PRESS SELECT TO IMPORT A ROM">
+<img src="docs/screenshots/shelf-empty.png" width="60%" alt="The empty shelf: NO GAMES IMPORTED, PRESS A TO FIND THE GAMES ON THE SD CARD">
 </p>
 
-### Optional: quality-of-life mods
+## Optional: quality-of-life mods
 
-Community mods tested together with this pack on the RG35XXSP (save states, pause menu, 3D battles, screenshots). They are **not part of this pack**: get each one from its own page. They are for Red/Blue/Yellow.
+Community mods tested together with this pack on the RG35XXSP (save states, pause menu, 3D battles, screenshots). They are **not part of this pack**: the one-press install downloads them from their own pages when you press **Y**, or get each one by hand. They are for Red/Blue/Yellow.
 
 | Mod | Author | What it adds | Folder |
 |---|---|---|---|
-| [QoL Toggles](https://github.com/ShaneMcGovernIE/qol_toggles) | ShaneMcGovernIE | A page of switches: run with **B**, quick nurse, instant text, field moves without an HM slave, auto Cut, TMs that never break and more | `qol_toggles` |
-| [Exp Share](https://github.com/ShaneMcGovernIE/exp_share) | ShaneMcGovernIE | Party-wide EXP with one short line instead of one per Pokémon | `exp_share` |
-| [Useful Move Info](https://github.com/ShaneMcGovernIE/useful-move-info) | ShaneMcGovernIE | **START** on a move in battle: type, power, accuracy, effect (**A** pages through) | `useful_move_info` |
+| [QoL Toggles](https://github.com/Nexhas28/qol_toggles) | ShaneMcGovernIE | A page of switches: run with **B**, quick nurse, instant text, field moves without an HM slave, auto Cut, TMs that never break and more | `qol_toggles` |
+| [Exp Share](https://github.com/Nexhas28/exp_share) | ShaneMcGovernIE | Party-wide EXP with one short line instead of one per Pokémon | `exp_share` |
+| [Useful Move Info](https://github.com/Nexhas28/useful-move-info) | ShaneMcGovernIE | **START** on a move in battle: type, power, accuracy, effect (**A** pages through) | `useful_move_info` |
 | [Battle Move Info](https://github.com/masterwebx/gen1recomp-battle-move-info) | masterwebx | A **!** after TYPE/ for super effective, **LEFT / RIGHT** for power and accuracy | `MOVE_MATCHUP` |
 | [PokéBag+](https://github.com/Code-Grub/pokebag-plus) | Code-Grub | The bag in four pockets (ITEMS, BALLS, KEY ITEMS, TM/HM) with **LEFT / RIGHT**, vanilla look and order, TM/HM move names | `pokebag_plus` |
+
+By hand:
 
 1. Download each mod's release zip.
 2. Make the folder `Games/PORTS/gen1recomp/lovegame/mods/<Folder>/` with the name from the table and unzip **inside** it (these zips have no folder of their own). Battle Move Info's zip also holds an older `MOVE_MATCHUP-1.0.6.zip`: delete it.
 3. Start Red, Blue or Yellow.
 
-Settings used on the RG35XXSP:
+The pack sets them up the first time they run, and anything you change later is kept:
 
-- **QOL TOGGLES** (START → OPTION): turn RUN (HOLD B), QUICK NURSE, AUTO CUT and INSTANT TEXT ON. Its other defaults are kept.
-- **EXP SHARE** (START → OPTION) starts OFF: set it to GEN 5+.
-- QoL Toggles and Exp Share also run in Gold/Silver/Crystal, and Exp Share in FireRed/LeafGreen too. To keep them to Red/Blue/Yellow, switch them off in START → MODS while playing those games.
+- **QOL TOGGLES**: RUN (HOLD B), QUICK NURSE, AUTO CUT and INSTANT TEXT ON. Its other defaults are kept.
+- **EXP SHARE**: GEN 5+.
+- All five are switched off in Gold/Silver/Crystal and the GBA games, so they stay to Red/Blue/Yellow. START → MODS turns them back on.
 
 ## Update the pack
 
-Unzip the new pack and copy it into `Games/PORTS/` again, replacing files. Saves, states, settings, imported games and other mods stay as they are.
+One-press install: Ports shelf → **gen1recomp Tools** → **Update**. By hand: unzip the new pack and copy it into `Games/PORTS/` again, replacing files. Saves, states, settings, imported games and other mods stay as they are.
 
 ## Remove the pack
 
@@ -348,6 +388,10 @@ Copy the official `Gen1recomp.sh` and `gen1recomp` folder over the card's again,
 
 | Where | Button | Action |
 |---|---|---|
+| GAMES page | A | Pick a game |
+| | Y | Pick all |
+| | START | Import the picked games |
+| | B | Back, nothing changed |
 | Shelf | D-pad left / right, L1 / R1 | Browse games |
 | | A or START | Play |
 | | B | Back to slot |
@@ -391,7 +435,7 @@ Changes inside official engine files are marked with `marghost fork` comments.
 - **The official files this pack changes** (`engine/main.lua`, `engine/conf.lua`, `engine/src/core/`, `engine/src/mods/`, and the launch script `console/Gen1recomp.sh`) stay under **gen1recomp's licence**: GPLv3 with additional terms, see [LICENSE.MD](LICENSE.MD). Its credit term applies to the whole pack: the credit at the top of this page, also shown on the shelf, is required by it. Changes in those files are marked `marghost fork`.
 - **The official launcher** is proprietary and is **not included or modified** here. You get it from the official package.
 - **slot** by Brandon Kowalski (GPLv3): the cart shells, button icons and cart bar in `engine/assets/slotshelf/`. [slot_modded](https://github.com/marghost/slot_modded) runs ports thanks to [slot-pico](https://github.com/keeponjammin/slot-pico) by keeponjammin and [PortMaster](https://portmaster.games).
-- **SuperVoxel69** by bryanthaboi: not included, linked only.
+- **SuperVoxel69** by bryanthaboi: not included. The one-press install downloads it from its own release page.
 - **Box art** is never stored here: each console downloads it for its own games from libretro-thumbnails.
 - **Open Sans Bold** (`engine/assets/slotshelf/label.ttf`), SIL Open Font License 1.1.
 
