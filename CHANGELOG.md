@@ -2,7 +2,7 @@
 
 Each release names the official gen1recomp version it installs on, then the pack's own release: `v0.4.20-mod.1.0` = official **0.4.20**, pack **mod.1.0**.
 
-## Unreleased
+## [v0.4.20-mod.2.0](https://github.com/marghost/gen1recomp_slot_modded/releases/tag/v0.4.20-mod.2.0)
 
 For the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded (the release after v1.16.2-mod.4.0).
 

@@ -294,7 +294,7 @@ You need:
 | An Anbernic RG35XXSP running **slot_modded v1.16.2-mod.3.1 or newer** (the original slot can't run ports because it lacks PortMaster) | [slot_modded install guide](https://github.com/marghost/slot_modded#try-this-fork-on-your-device) |
 | Wi-Fi set up in slot | For the ports runtime and the box art |
 | The official **gen1recomp 0.4.20** for the RG3**4**XXSP | [`gen1recomp-0.4.20-rg34xxsp-stockos64-mod.zip`](https://github.com/bryanthaboi/gen1recomp/releases/tag/v0.4.20) |
-| This pack | `gen1recomp_slot_modded-v0.4.20-mod.1.0.zip` from the [latest release](https://github.com/marghost/gen1recomp_slot_modded/releases/latest) |
+| This pack | `gen1recomp_slot_modded-v0.4.20-mod.2.0.zip` from the [latest release](https://github.com/marghost/gen1recomp_slot_modded/releases/latest) |
 | **SuperVoxel69** (3D world, needed by the 3D battles) | Its [release page](https://github.com/bryanthaboi/supervoxel69/releases/latest) |
 | Your own US game files | Red, Blue, Yellow (`.gb`), Gold, Silver, Crystal (`.gbc`), FireRed, LeafGreen, Ruby, Sapphire, Emerald (`.gba`). Only the exact US versions import: see [the official list](https://github.com/bryanthaboi/gen1recomp#quick-start) |
 
@@ -323,7 +323,7 @@ More about ports in slot_modded: [the Ports wiki page](https://github.com/margho
 
 #### 3. Add this pack (on a computer)
 
-1. Unzip `gen1recomp_slot_modded-v0.4.20-mod.1.0.zip`. You get the same two names: `Gen1recomp.sh` and `gen1recomp`.
+1. Unzip `gen1recomp_slot_modded-v0.4.20-mod.2.0.zip`. You get the same two names: `Gen1recomp.sh` and `gen1recomp`.
 2. Copy both into `Games/PORTS/` again, and choose **replace** / **merge** when your computer asks.
 
 #### 4. Add your games (on a computer)
