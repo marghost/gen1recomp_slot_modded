@@ -8,6 +8,8 @@ This **unofficial** add-on pack brings save states, a new skin made to integrate
 
 > [!IMPORTANT]
 > **This pack needs [slot_modded](https://github.com/marghost/slot_modded), marghost's fork of slot.** gen1recomp runs on the RG35XXSP as a PortMaster port, and the original slot can't run ports. slot_modded adds the PortMaster integration this pack depends on.
+>
+> Already on the original slot? Switching takes one copy from your computer, and your games, saves and settings stay: see [slot_modded's update steps](https://github.com/marghost/slot_modded#update-from-an-older-slot-or-slot_modded).
 
 > [!TIP]
 > **New: install in one press.** On slot_modded v1.16.2-mod.5.0 or newer, press **A** on the **Get gen1recomp** cart on the Ports shelf: it downloads gen1recomp, this pack and SuperVoxel69 over Wi-Fi, then lets you pick the Pokémon games on your card. No computer needed. See [One-press install](#one-press-install).
@@ -272,6 +274,7 @@ gen1recomp's cart on slot_modded's Ports shelf gets its own label, title and loa
 
 You need an RG35XXSP running **slot_modded v1.16.2-mod.5.0 or newer** (it has the **Get gen1recomp** cart), Wi-Fi set up in slot, and your own US game files anywhere in the card's `Games/GB`, `Games/GBC` or `Games/GBA` folders, with "Pokemon" in their name.
 
+0. On the original slot or an older slot_modded? Install slot_modded first: download `slot-<version>-h700.zip` from its [latest release](https://github.com/marghost/slot_modded/releases/latest) and follow its [update steps](https://github.com/marghost/slot_modded#update-from-an-older-slot-or-slot_modded) (about 2 minutes on a computer; games, saves and settings stay).
 1. Go to the **Ports** shelf (L1 / R1) and press **A** on **Get gen1recomp**.
 2. Press **Y** to add the [quality-of-life mods](#optional-quality-of-life-mods) if you want them (**X** shows what they do), then **A** to install. slot downloads the official gen1recomp 0.4.20 and SuperVoxel69 from their own release pages and this pack from here, and checks every file before it goes in.
 3. gen1recomp opens on its [GAMES page](#-games-page): pick your games with **A** (**Y** picks all) and press **START**.
