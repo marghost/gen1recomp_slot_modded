@@ -10,7 +10,7 @@ This **unofficial** add-on pack brings save states, a new skin made to integrate
 > **This pack needs [slot_modded](https://github.com/marghost/slot_modded), marghost's fork of slot.** gen1recomp runs on the RG35XXSP as a PortMaster port, and the original slot can't run ports. slot_modded adds the PortMaster integration this pack depends on.
 
 > [!TIP]
-> **New: install in one press.** On slot_modded, press **A** on the **Get gen1recomp** cart on the Ports shelf: it downloads gen1recomp, this pack and SuperVoxel69 over Wi-Fi, then lets you pick the Pokémon games on your card. No computer needed. See [One-press install](#one-press-install).
+> **New: install in one press.** On slot_modded v1.16.2-mod.5.0 or newer, press **A** on the **Get gen1recomp** cart on the Ports shelf: it downloads gen1recomp, this pack and SuperVoxel69 over Wi-Fi, then lets you pick the Pokémon games on your card. No computer needed. See [One-press install](#one-press-install).
 
 [Install](#install) · [Features](#features) · [Buttons](#buttons) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/marghost/gen1recomp_slot_modded/releases/latest)
 
@@ -270,7 +270,7 @@ gen1recomp's cart on slot_modded's Ports shelf gets its own label, title and loa
 
 ## One-press install
 
-You need an RG35XXSP running the slot_modded release with the **Get gen1recomp** cart (the one after v1.16.2-mod.4.0), Wi-Fi set up in slot, and your own US game files anywhere in the card's `Games/GB`, `Games/GBC` or `Games/GBA` folders, with "Pokemon" in their name.
+You need an RG35XXSP running **slot_modded v1.16.2-mod.5.0 or newer** (it has the **Get gen1recomp** cart), Wi-Fi set up in slot, and your own US game files anywhere in the card's `Games/GB`, `Games/GBC` or `Games/GBA` folders, with "Pokemon" in their name.
 
 1. Go to the **Ports** shelf (L1 / R1) and press **A** on **Get gen1recomp**.
 2. Press **Y** to add the [quality-of-life mods](#optional-quality-of-life-mods) if you want them (**X** shows what they do), then **A** to install. slot downloads the official gen1recomp 0.4.20 and SuperVoxel69 from their own release pages and this pack from here, and checks every file before it goes in.

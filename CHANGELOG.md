@@ -4,11 +4,11 @@ Each release names the official gen1recomp version it installs on, then the pack
 
 ## [v0.4.20-mod.2.0](https://github.com/marghost/gen1recomp_slot_modded/releases/tag/v0.4.20-mod.2.0)
 
-For the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded (the release after v1.16.2-mod.4.0).
+For the official gen1recomp **0.4.20** (RG34XXSP package), tested on the RG35XXSP with slot_modded v1.16.2-mod.5.0.
 
 | Type | Feature |
 |---|---|
-| 🎮 Console setup | **One-press install**: on slot_modded, the **Get gen1recomp** cart on the Ports shelf installs gen1recomp 0.4.20, this pack and SuperVoxel69 over Wi-Fi, each from its own release page and checked before it goes in. **Y** adds the quality-of-life mods. No computer needed. Afterwards the cart is **gen1recomp Tools**: Update, Import Games, QoL Mods |
+| 🎮 Console setup | **One-press install**: on slot_modded v1.16.2-mod.5.0 or newer, the **Get gen1recomp** cart on the Ports shelf installs gen1recomp 0.4.20, this pack and SuperVoxel69 over Wi-Fi, each from its own release page and checked before it goes in. **Y** adds the quality-of-life mods. No computer needed. Afterwards the cart is **gen1recomp Tools**: Update, Import Games, QoL Mods |
 | 🔧 Engine add-on | **GAMES page**: finds the Pokémon games on the SD card, pick them with **A** (**Y** for all), **START** imports. Imported games are left alone; a game whose file is gone loses its cart, its saves are kept. New carts show on the Ports shelf at once |
 | 🔧 Engine add-on | **QoL mods set up by themselves**: RUN (HOLD B), QUICK NURSE, AUTO CUT, INSTANT TEXT, Exp Share GEN 5+, all five kept to Red/Blue/Yellow. A fresh install starts with text speed 5 |
 | 🔧 Engine add-on | Small fixes: SuperVoxel69 skips its full cache check at each start, the loading picture stays up while a game cart starts, carts without box art show the game's name |
